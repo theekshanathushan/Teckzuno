@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - Teckzuno Store</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* My Orders Specific Styles */
+    .orders-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      min-height: 50vh; /* Keeps footer pushed down when empty */
+    }
+
+    .orders-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--blue-10);
+    }
+
+    .orders-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .filter-section {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .filter-select {
+      padding: 0.75rem 1.25rem;
+      border: 2px solid var(--border-color);
+      border-radius: 30px;
+      background: var(--input-bg);
+      color: var(--text-color);
+      min-width: 150px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .filter-select:focus {
+      border-color: var(--primary-color);
+    }
+
+    .orders-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .order-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      border: 2px solid var(--blue-10);
+      transition: all 0.3s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-color);
+      box-shadow: 0 12px 30px var(--blue-20);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .order-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .order-number {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .order-date {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .order-status {
+      padding: 0.5rem 1.25rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .status-delivered {
+      background: #10b981;
+      color: white;
+    }
+
+    .status-processing {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .status-shipped {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .order-items-preview {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .item-preview {
+      min-width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .order-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .order-total {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .view-details-btn {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .view-details-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--blue-30);
+      color: white;
+    }
+
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 4rem 2rem;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      border: 1px dashed var(--border-color);
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+    }
+
+    .empty-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-text {
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .orders-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+
+      .filter-section {
+        flex-direction: column;
+      }
+
+      .order-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .order-summary {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="top-bar">
+    <div class="logo-section">
+      <div class="logo">
+        <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="bold" font-size="50" fill="#FFFFFF">
+            Teckzun
+          </text>
+          <g transform="translate(210, 25)">
+            <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+            <line x1="25" y1="0" x2="25" y2="18" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#3CA9E8" letter-spacing="0.5">
+            Smart Tech. Smarter Living.
+          </text>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-section">
+      <nav class="main-nav">
+        <ul class="nav-menu">
+          <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="index.html#products"><i class="fas fa-box"></i> Products</a></li>
+          <li><a href="index.html#about"><i class="fas fa-info-circle"></i> About</a></li>
+          <li><a href="#contact"><i class="fas fa-phone"></i> Contact</a></li>
+        </ul>
+        <button class="mobile-menu-toggle">
+          <i class="fas fa-bars"></i>
+        </button>
+      </nav>
+    </div>
+    <div class="action-section">
+      <div class="theme-toggle">
+        <button class="theme-btn" id="themeToggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Search...">
+        <button><i class="fas fa-search"></i></button>
+      </div>
+      <div class="cart-section">
+        <a href="#" class="cart-link" id="cartIcon">
+          <i class="fas fa-shopping-cart"></i>
+          Cart
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </div>
+      <div class="auth-dropdown" id="authContainer">
+        <button class="auth-toggle" id="authToggle">
+          <i class="fas fa-user"></i>
+          <span id="userNameDisplay">Account</span>
+          <i class="fas fa-chevron-down auth-arrow"></i>
+        </button>
+        <div class="auth-dropdown-menu" id="authDropdown">
+          <div id="loggedOutOptions">
+            <a href="login.html" class="auth-option sign-in-option">
+              <i class="fas fa-sign-in-alt"></i>
+              Sign In
+            </a>
+            <a href="register.html" class="auth-option register-option">
+              <i class="fas fa-user-plus"></i>
+              Register
+            </a>
+          </div>
+          <div id="loggedInOptions" style="display: none;">
+            <a href="my-orders.html" class="auth-option">
+              <i class="fas fa-shopping-bag"></i>
+              My Orders
+            </a>
+            <a href="#" class="auth-option" id="logoutOption">
+              <i class="fas fa-sign-out-alt"></i>
+              Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="orders-container">
+  <div class="orders-header">
+    <h1 class="orders-title">My Orders</h1>
+    <div class="filter-section">
+      <select class="filter-select" id="orderFilter">
+        <option value="all">All Orders</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="orders-grid" id="ordersGrid">
+    <div style="grid-column: 1/-1; text-align: center; padding: 4rem 0; color: #666;" id="loadingIndicator">
+      <i class="fas fa-spinner fa-spin fa-3x" style="color: #00b2fe; margin-bottom: 1rem;"></i>
+      <p style="font-size: 1.2rem;">Fetching your order history...</p>
+    </div>
+
+    <div class="empty-state" id="noOrdersState" style="display: none;">
+      <i class="fas fa-box-open empty-icon"></i>
+      <h2 class="empty-title">No Orders Yet</h2>
+      <p class="empty-text">Looks like you haven't made your first purchase with us.</p>
+      <a href="index.html#products" class="view-details-btn" style="display: inline-flex; width: auto; margin: 0 auto;">
+        Start Shopping
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer id="contact">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>TECKZUNO</h3>
+        <p>Your trusted online shopping destination for quality tech products and exceptional service.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+          <li><a href="index.html#products"><i class="fas fa-chevron-right"></i> Products</a></li>
+          <li><a href="#about"><i class="fas fa-chevron-right"></i> About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Customer Service</h3>
+        <ul>
+          <li><a href="#"><i class="fas fa-chevron-right"></i> Contact Us</a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i> Shipping Policy</a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i> Returns & Refunds</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact Info</h3>
+        <div class="contact-info">
+          <p><i class="fas fa-map-marker-alt"></i> 123 Business Street, City</p>
+          <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+          <p><i class="fas fa-envelope"></i> info@teckzuno.com</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 TECKZUNO. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Include Config and Base Scripts -->
+<script src="config.js"></script>
+<script src="script.js"></script>
+
+<script>
+  let userOrders = [];
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    // 1. Authentication Check
+    if (typeof Auth !== 'undefined' && !Auth.isAuthenticated()) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // 2. Fetch Orders Securely
+    await fetchUserOrders();
+
+    // 3. Filter Event Listener
+    document.getElementById('orderFilter').addEventListener('change', (e) => {
+      renderOrders(e.target.value);
+    });
+  });
+
+  async function fetchUserOrders() {
+    const userId = localStorage.getItem('userId');
+    const grid = document.getElementById('ordersGrid');
+    const loader = document.getElementById('loadingIndicator');
+    const emptyState = document.getElementById('noOrdersState');
+
+    if (!userId) {
+      loader.style.display = 'none';
+      grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem 2rem; background: var(--card-bg); border-radius: 16px; border: 2px solid var(--primary-color);">
+                <i class="fas fa-user-clock" style="font-size: 3rem; color: #f59e0b; margin-bottom: 1rem;"></i>
+                <h2 style="color: var(--text-color); margin-bottom: 0.5rem;">Session Sync Required</h2>
+                <p style="color: #666; margin-bottom: 1.5rem;">Your account is missing a valid identifier. Please log out and log back in.</p>
+            </div>`;
+      return;
+    }
+
+    try {
+      // Use centralized Api.get wrapper
+      try {
+          userOrders = await Api.get(`/orders/user/${userId}`);
+      } catch (apiErr) {
+          console.warn("Failed to fetch orders from API, will show local orders if any", apiErr);
+          userOrders = [];
+      }
+
+      // Load local fallback orders (for orders that couldn't be saved to the database due to 403 errors)
+      const localOrders = JSON.parse(localStorage.getItem('localOrders') || '[]');
+      const userLocalOrders = localOrders.filter(o => o.userId == userId);
+      
+      // Merge them
+      userOrders = [...userOrders, ...userLocalOrders];
+
+      loader.style.display = 'none';
+
+      if (userOrders.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        // Sort by newest first
+        userOrders.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+        renderOrders('all');
+      }
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      loader.style.display = 'none';
+      grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem 2rem; background: #fff5f5; border-radius: 16px; border: 1px solid #feb2b2;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #f56565; margin-bottom: 1rem;"></i>
+                <h2 style="color: #c53030; margin-bottom: 0.5rem;">Connection Error</h2>
+                <p style="color: #742a2a;">We couldn't reach the server to load your orders.</p>
+            </div>`;
+    }
+  }
+
+  async function completeOrderPage(orderId) {
+    if (!confirm('Are you sure you want to mark this order as complete?')) return;
+
+    try {
+      const orderIdStr = String(orderId);
+      if (orderIdStr.startsWith('LOCAL-')) {
+        let localOrders = JSON.parse(localStorage.getItem('localOrders') || '[]');
+        const localIdx = localOrders.findIndex(o => String(o.id) === orderIdStr);
+        if (localIdx !== -1) {
+          localOrders[localIdx].status = 'Completed';
+          localStorage.setItem('localOrders', JSON.stringify(localOrders));
+        }
+      } else {
+        await Api.put(`/orders/${orderId}/complete`, {});
+      }
+      if (typeof showCustomAlert !== 'undefined') showCustomAlert('Order marked as completed!', 'success');
+      else alert('Order marked as completed!');
+      
+      // Refresh the orders correctly on this page
+      await fetchUserOrders();
+    } catch (error) {
+      console.error('Error completing order:', error);
+      if (typeof showCustomAlert !== 'undefined') showCustomAlert('Failed to update order status.', 'error');
+      else alert('Failed to update order status.');
+    }
+  }
+
+  function renderOrders(filterStatus) {
+    const grid = document.getElementById('ordersGrid');
+
+    // Clear existing order cards (but keep loader and empty state elements intact)
+    Array.from(grid.children).forEach(child => {
+      if (child.id !== 'loadingIndicator' && child.id !== 'noOrdersState') {
+        child.remove();
+      }
+    });
+
+    const filteredOrders = filterStatus === 'all'
+            ? userOrders
+            : userOrders.filter(o => (o.status || 'Processing').toLowerCase() === filterStatus.toLowerCase());
+
+    if (filteredOrders.length === 0 && userOrders.length > 0) {
+      const msg = document.createElement('div');
+      msg.style = "grid-column: 1/-1; text-align: center; padding: 3rem; color: #666; font-size: 1.1rem;";
+      msg.innerHTML = `<i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem; color: #ccc;"></i><br>No orders found with status '${filterStatus}'.`;
+      grid.appendChild(msg);
+      return;
+    }
+
+    filteredOrders.forEach(order => {
+      // Format date
+      const date = new Date(order.orderDate || Date.now()).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      // Status class
+      const statusText = order.status || 'Processing';
+      let statusClass = 'status-processing';
+      if(statusText === 'Delivered') statusClass = 'status-delivered';
+      if(statusText === 'Shipped') statusClass = 'status-shipped';
+
+      // Fix image URL — if it's a relative path, prepend the Railway base URL
+      let imageUrl = order.productImageUrl || 'https://placehold.co/80x80?text=No+Image';
+      if (imageUrl && imageUrl.startsWith('/uploads/')) {
+        const backendBaseUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+          ? `http://${window.location.hostname}:8080`
+          : 'http://localhost:8080';
+        imageUrl = backendBaseUrl + imageUrl;
+      }
+
+      const html = `
+              <div class="order-card animate-fade-in-up">
+                  <div class="order-header">
+                      <div class="order-info">
+                          <div class="order-number">Order #ORD-2026-${String(order.id).padStart(4, '0')}</div>
+                          <div class="order-date">Placed on ${date}</div>
+                      </div>
+                      <span class="order-status ${statusClass}">${statusText}</span>
+                  </div>
+                  <div class="order-items-preview">
+                      <div class="item-preview" style="background: transparent; padding: 0;">
+                          <img src="${imageUrl}" alt="${order.productName || 'Product'}" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=No+Image';" style="width: 80px; height: 80px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-color);">
+                      </div>
+                      <div style="display: flex; align-items: center; padding-left: 15px;">
+                          <h4 style="margin:0; font-size: 1.1rem; color: var(--text-color);">${order.productName || 'Teckzuno Tech Product'}</h4>
+                      </div>
+                  </div>
+                  <div class="order-summary">
+                      <div class="order-total">Total: Rs. ${parseFloat(order.totalAmount).toLocaleString('en-US', {minimumFractionDigits:2})}</div>
+                      <div style="display: flex; gap: 10px;">
+                          ${(statusText !== 'Completed' && statusText !== 'Delivered') ? `
+                          <button class="view-details-btn" onclick="completeOrderPage('${order.id}')" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none;">
+                              <i class="fas fa-check"></i> Complete
+                          </button>
+                          ` : ''}
+                          <a href="order-details.html?id=${order.id}" class="view-details-btn">
+                              <i class="fas fa-box"></i> View Details
+                          </a>
+                      </div>
+                  </div>
+              </div>
+          `;
+      grid.insertAdjacentHTML('beforeend', html);
+    });
+  }
+</script>
+</body>
+</html>

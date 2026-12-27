@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot - EBusinessApplication",
+            "request": "launch",
+            "mainClass": "com.teckzun.ebusiness.EBusinessApplication",
+            "projectName": "ebusiness"
+        },
+        {
+            "type": "chrome",
+            "name": "Launch Chrome against localhost",
+            "request": "launch",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}/src/main/resources/static"
+        }
+    ]
+}

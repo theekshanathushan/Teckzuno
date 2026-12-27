@@ -1,0 +1,18 @@
+runtime: java17
+instance_class: F1
+
+handlers:
+  - url: /.*
+    script: auto
+    secure: always
+
+env_variables:
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql.railway.internal:3306/railway?allowPublicKeyRetrieval=true&useSSL=false"
+  SPRING_DATASOURCE_USERNAME: "root"
+  SPRING_DATASOURCE_PASSWORD: "rszYfgGcljbzDqWwCpKAriwQYuqDDFkh"
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME: "com.mysql.cj.jdbc.Driver"
+  SPRING_JPA_HIBERNATE_DDL_AUTO: "update"
+  SPRING_JPA_DATABASE_PLATFORM: "org.hibernate.dialect.MySQLDialect"
+  APP_JWT_SECRET: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
+  APP_JWT_EXPIRATION_MS: "86400000"
+  SERVER_PORT: "8080"

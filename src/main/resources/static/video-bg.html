@@ -1,0 +1,46 @@
+<!-- Video Background Section -->
+<section class="video-hero">
+    <div class="video-container">
+        <video autoplay muted loop class="hero-video">
+            <source src="tech-video.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+    <div class="hero-content">
+        <div class="logo-container">
+            <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+                    </linearGradient>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="bold" font-size="50" fill="#FFFFFF" filter="url(#glow)">
+                    Teckzun
+                </text>
+                <g transform="translate(210, 25)">
+                    <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="url(#blueGradient)" stroke-width="5" stroke-linecap="round" />
+                    <line x1="25" y1="0" x2="25" y2="18" stroke="url(#blueGradient)" stroke-width="5" stroke-linecap="round" />
+                    <animateTransform attributeName="transform" type="rotate" from="0 25 14" to="360 25 14" dur="8s" repeatCount="indefinite"/>
+                </g>
+                <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#3CA9E8" letter-spacing="0.5">
+                    Smart Tech. Smarter Living.
+                </text>
+            </svg>
+        </div>
+        <h1 class="animated-text">Innovation Meets Excellence</h1>
+        <p class="subtitle">Discover cutting-edge technology solutions for modern living</p>
+        <div class="cta-buttons">
+            <button class="btn btn-primary pulse">Explore Products</button>
+            <button class="btn btn-secondary">Watch Demo</button>
+        </div>
+    </div>
+</section>

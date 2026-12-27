@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - Teckzuno Store</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Product Details Specific Styles */
+    .product-details-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      min-height: 60vh;
+    }
+
+    .product-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #000;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .product-breadcrumb a {
+      color: #0000ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .product-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .product-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .product-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Main Image Layout */
+    .main-image {
+      width: 100%;
+      height: 450px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .main-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: all 0.3s ease;
+    }
+
+    /* Thumbnail Gallery Styles */
+    .thumbnail-list {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .thumbnail-list img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      background: #f8f9fa;
+    }
+
+    .thumbnail-list img:hover,
+    .thumbnail-list img.active {
+      border-color: var(--primary-color);
+      transform: scale(1.05);
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .product-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    .product-price {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .current-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .product-meta {
+      display: flex;
+      gap: 2rem;
+      color: #666;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .category {
+      background: #eef2f5;
+      padding: 5px 15px;
+      border-radius: 20px;
+      color: #333;
+    }
+
+    .product-description {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .description-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text-color);
+    }
+
+    .description {
+      line-height: 1.6;
+      color: var(--text-color);
+      white-space: pre-wrap;
+    }
+
+    /* Specs & Features Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .product-specs {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .features-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .features-list li {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-color);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+
+    .features-list li:last-child {
+      border-bottom: none;
+    }
+
+    .features-list li i {
+      color: #00F2FE;
+      margin-top: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .btn-add-to-cart {
+      flex: 2;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-add-to-cart:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--blue-30);
+    }
+
+    .shipping-info {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: flex;
+      gap: 15px;
+      color: #444;
+    }
+
+    /* Dark mode compatibility */
+    .dark-mode .shipping-info {
+      background: #222;
+      color: #ccc;
+    }
+
+    .dark-mode .category {
+      background: #333;
+      color: #fff;
+    }
+
+    .dark-mode .main-image {
+      background: #1a1a1a;
+    }
+
+    .dark-mode .thumbnail-list img {
+      background: #1a1a1a;
+    }
+
+    @media (max-width: 768px) {
+      .product-main {
+        grid-template-columns: 1fr;
+      }
+
+      .specs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .product-title {
+        font-size: 1.5rem;
+      }
+
+      .shipping-info {
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .main-image {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="top-bar">
+      <div class="logo-section">
+        <div class="logo">
+          <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="bold"
+              font-size="50" fill="#FFFFFF">
+              Teckzun
+            </text>
+            <g transform="translate(210, 25)">
+              <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="#00F2FE" stroke-width="5"
+                stroke-linecap="round" />
+              <line x1="25" y1="0" x2="25" y2="18" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14"
+              fill="#3CA9E8" letter-spacing="0.5">
+              Smart Tech. Smarter Living.
+            </text>
+          </svg>
+        </div>
+      </div>
+      <div class="nav-section">
+        <nav class="main-nav">
+          <ul class="nav-menu">
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="index.html#products"><i class="fas fa-box"></i> Products</a></li>
+            <li><a href="index.html#about"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="#contact"><i class="fas fa-phone"></i> Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="action-section">
+        <div class="theme-toggle">
+          <button class="theme-btn" id="themeToggle">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+        <div class="search-bar">
+          <input type="text" placeholder="Search...">
+          <button><i class="fas fa-search"></i></button>
+        </div>
+        <div class="cart-section">
+          <a href="#" class="cart-link" id="cartIcon">
+            <i class="fas fa-shopping-cart"></i>
+            Cart
+            <span class="cart-count" id="cartCount">0</span>
+          </a>
+        </div>
+        <div class="auth-dropdown" id="authContainer">
+          <button class="auth-toggle" id="authToggle">
+            <i class="fas fa-user"></i>
+            <span id="userNameDisplay">Account</span>
+            <i class="fas fa-chevron-down auth-arrow"></i>
+          </button>
+          <div class="auth-dropdown-menu" id="authDropdown">
+            <div id="loggedOutOptions">
+              <a href="login.html" class="auth-option sign-in-option">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+              </a>
+              <a href="register.html" class="auth-option register-option">
+                <i class="fas fa-user-plus"></i> Register
+              </a>
+            </div>
+            <div id="loggedInOptions" style="display: none;">
+              <a href="my-orders.html" class="auth-option">
+                <i class="fas fa-shopping-bag"></i> My Orders
+              </a>
+              <a href="#" class="auth-option" id="logoutOption">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="product-details-container">
+    <div class="product-breadcrumb">
+      <a href="index.html">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="index.html#products">Products</a>
+      <i class="fas fa-chevron-right"></i>
+      <span class="product-title">Loading...</span>
+    </div>
+
+    <div class="product-main">
+
+      <div class="product-gallery">
+        <div class="main-image">
+          <img id="mainProductImage" src="https://via.placeholder.com/600x600?text=Loading+Image"
+            alt="Loading Product Image">
+        </div>
+
+        <div class="thumbnail-list" id="thumbnailList">
+        </div>
+      </div>
+
+      <div class="product-info">
+        <h1 class="product-title">Loading Product Details...</h1>
+
+        <div class="product-meta">
+          <span class="category"><i class="fas fa-tag"></i> Loading Category...</span>
+          <span><i class="fas fa-shield-alt"></i> 1 Year Warranty</span>
+        </div>
+
+        <div class="product-price">
+          <span class="current-price">Rs. 0.00</span>
+        </div>
+
+        <div class="product-description">
+          <h3 class="description-title">Product Description</h3>
+          <p class="description">Loading description...</p>
+        </div>
+
+        <div class="shipping-info">
+          <span><i class="fas fa-truck" style="color:#00F2FE;"></i> <strong>Free Shipping</strong> on all orders.</span>
+          <span><i class="fas fa-shield-alt" style="color:#00F2FE;"></i> 30-day return policy.</span>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-add-to-cart add-to-cart">
+            <i class="fas fa-shopping-cart"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="specs-grid">
+      <div class="product-specs">
+        <h3 class="description-title"><i class="fas fa-star" style="color: #00F2FE;"></i> Key Features</h3>
+        <ul class="features-list" id="keyFeaturesList">
+          <li><i class="fas fa-spinner fa-spin"></i> Loading key features...</li>
+        </ul>
+      </div>
+
+      <div class="product-specs">
+        <h3 class="description-title"><i class="fas fa-cogs" style="color: #00F2FE;"></i> Specifications</h3>
+        <ul class="features-list" id="specificationsList">
+          <li><i class="fas fa-spinner fa-spin"></i> Loading specifications...</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>TECKZUNO</h3>
+          <p>Your trusted online shopping destination for quality tech products and exceptional service.</p>
+        </div>
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="index.html#products"><i class="fas fa-chevron-right"></i> Products</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Contact Info</h3>
+          <div class="contact-info">
+            <p><i class="fas fa-map-marker-alt"></i> 123 Business Street, City</p>
+            <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+            <p><i class="fas fa-envelope"></i> info@teckzuno.com</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 TECKZUNO. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay">
+    <div class="cart-modal">
+      <div class="cart-header">
+        <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+        <button class="close-cart" id="closeCart"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="cart-items" id="cartItemsContainer">
+        <div class="empty-cart-message">Your cart is empty.</div>
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total:</span>
+          <span id="cartTotalAmount">Rs. 0.00</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

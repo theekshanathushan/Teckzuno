@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details - Teckzuno Store</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Order Details Specific Styles */
+    .order-details-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .order-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .order-breadcrumb a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .order-breadcrumb a:hover {
+      text-decoration: underline;
+    }
+
+    .order-header {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 2rem;
+      border: 2px solid var(--blue-10);
+    }
+
+    .order-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .order-status {
+      display: inline-block;
+      padding: 0.5rem 1.5rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .status-delivered {
+      background: #10b981;
+      color: white;
+    }
+
+    .status-processing {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .status-shipped {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .order-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .info-card {
+      background: var(--accent-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .info-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+      font-size: 1.1rem;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+
+    .order-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .order-items {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text-color);
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--blue-10);
+    }
+
+    .item-card {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .item-image {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .item-details {
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .item-specs {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .item-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .order-summary {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text-color);
+    }
+
+    .summary-label {
+      color: var(--text-color);
+    }
+
+    .summary-value {
+      color: var(--text-color);
+    }
+
+    .total-amount {
+      color: var(--primary-color) !important;
+      font-size: 1.4rem !important;
+    }
+
+    .order-tracking {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 2rem;
+    }
+
+    .tracking-steps {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 2rem 0;
+    }
+
+    .tracking-steps::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-color);
+      z-index: 1;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+      color: #9ca3af;
+      font-weight: bold;
+    }
+
+    .step.active .step-icon {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .step.completed .step-icon {
+      background: #10b981;
+      color: white;
+    }
+
+    .step-label {
+      font-size: 0.85rem;
+      text-align: center;
+      color: #666;
+      max-width: 80px;
+    }
+
+    .step.active .step-label {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .step.completed .step-label {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--blue-30);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    @media (max-width: 768px) {
+      .order-content {
+        grid-template-columns: 1fr;
+      }
+
+      .order-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tracking-steps {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .tracking-steps::before {
+        display: none;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header>
+    <div class="top-bar">
+      <div class="logo-section">
+        <div class="logo">
+          <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="bold"
+              font-size="50" fill="#FFFFFF">
+              Teckzun
+            </text>
+            <g transform="translate(210, 25)">
+              <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="#00F2FE" stroke-width="5"
+                stroke-linecap="round" />
+              <line x1="25" y1="0" x2="25" y2="18" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14"
+              fill="#3CA9E8" letter-spacing="0.5">
+              Smart Tech. Smarter Living.
+            </text>
+          </svg>
+        </div>
+      </div>
+      <div class="nav-section">
+        <nav class="main-nav">
+          <ul>
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="index.html#products"><i class="fas fa-box"></i> Products</a></li>
+            <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="#contact"><i class="fas fa-phone"></i> Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="action-section">
+        <div class="theme-toggle">
+          <button class="theme-btn" id="themeToggle">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+        <div class="search-bar">
+          <input type="text" placeholder="Search...">
+          <button><i class="fas fa-search"></i></button>
+        </div>
+        <div class="cart-section">
+          <a href="#" class="cart-link" id="cartIcon">
+            <i class="fas fa-shopping-cart"></i>
+            Cart
+            <span class="cart-count" id="cartCount">0</span>
+          </a>
+        </div>
+        <div class="auth-dropdown" id="authContainer">
+          <button class="auth-toggle" id="authToggle">
+            <i class="fas fa-user"></i>
+            <span id="userNameDisplay">Account</span>
+            <i class="fas fa-chevron-down auth-arrow"></i>
+          </button>
+          <div class="auth-dropdown-menu" id="authDropdown">
+            <div id="loggedOutOptions">
+              <a href="login.html" class="auth-option sign-in-option">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign In
+              </a>
+              <a href="register.html" class="auth-option register-option">
+                <i class="fas fa-user-plus"></i>
+                Register
+              </a>
+            </div>
+            <div id="loggedInOptions" style="display: none;">
+              <a href="my-orders.html" class="auth-option">
+                <i class="fas fa-shopping-bag"></i>
+                My Orders
+              </a>
+              <a href="#" class="auth-option" id="logoutOption">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Order Details -->
+  <div class="order-details-container">
+    <div class="order-breadcrumb">
+      <a href="index.html">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="my-orders.html">My Orders</a>
+      <i class="fas fa-chevron-right"></i>
+      <span id="displayOrderIdTop">Loading Order...</span>
+    </div>
+
+    <div class="order-header">
+      <div class="order-title">
+        <i class="fas fa-receipt" style="color: var(--primary-color);"></i>
+        Order Details
+        <span class="order-status status-processing" id="displayOrderStatus">Loading...</span>
+      </div>
+
+      <div class="order-info-grid">
+        <div class="info-card">
+          <div class="info-title">Order Number</div>
+          <div class="info-value" id="displayOrderId">Loading...</div>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Order Date</div>
+          <div class="info-value" id="displayOrderDate">Loading...</div>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Estimated Delivery</div>
+          <div class="info-value" id="displayDeliveryDate">Loading...</div>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Payment Method</div>
+          <div class="info-value">Cash on Delivery</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-tracking">
+      <h3 class="section-title">Order Tracking</h3>
+      <div class="tracking-steps">
+        <div class="step" id="step-placed">
+          <div class="step-icon">1</div>
+          <div class="step-label">Order Placed</div>
+        </div>
+        <div class="step" id="step-processing">
+          <div class="step-icon">2</div>
+          <div class="step-label">Processing</div>
+        </div>
+        <div class="step" id="step-shipped">
+          <div class="step-icon">3</div>
+          <div class="step-label">Shipped</div>
+        </div>
+        <div class="step" id="step-delivered">
+          <div class="step-icon">4</div>
+          <div class="step-label">Delivered</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-content">
+      <div class="order-items">
+        <h3 class="section-title">Order Items</h3>
+        <div id="orderItemsList">
+          <!-- Dynamic Items will be loaded here -->
+          <p style="text-align: center; color: gray;">Loading items...</p>
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <h3 class="section-title">Order Summary</h3>
+
+        <div class="summary-item">
+          <span class="summary-label">Subtotal</span>
+          <span class="summary-value" id="summarySubtotal">Rs. 0.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Shipping</span>
+          <span class="summary-value">Free</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Total</span>
+          <span class="total-amount" id="summaryTotal">Rs. 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-primary" id="downloadInvoiceBtn">
+        <i class="fas fa-download"></i>
+        Download Invoice
+      </button>
+      <button class="btn-secondary" id="contactSupportBtn">
+        <i class="fas fa-headset"></i>
+        Contact Support
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>TECKZUNO</h3>
+          <p>Your trusted online shopping destination for quality tech products and exceptional service.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="index.html#products"><i class="fas fa-chevron-right"></i> Products</a></li>
+            <li><a href="#about"><i class="fas fa-chevron-right"></i> About Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Customer Service</h3>
+          <ul>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Contact Us</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Shipping Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Returns & Refunds</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Contact Info</h3>
+          <div class="contact-info">
+            <p><i class="fas fa-map-marker-alt"></i> 123 Business Street, City</p>
+            <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+            <p><i class="fas fa-envelope"></i> info@teckzuno.com</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 TECKZUNO. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Include Centralized API Logic -->
+  <script src="config.js"></script>
+  <!-- Include Global Scripts (Cart, Theme, Auth UI) -->
+  <script src="script.js"></script>
+
+  <script>
+    let currentOrderData = null;
+    document.addEventListener('DOMContentLoaded', async function () {
+
+      // 1. Authentication Check
+      if (typeof Auth !== 'undefined' && !Auth.isAuthenticated()) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // 2. Get Order ID from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get('id');
+
+      if (!orderId) {
+        if (window.showCustomAlert) window.showCustomAlert('No Order ID found in URL.', 'warning');
+        setTimeout(() => window.location.href = 'my-orders.html', 1500);
+        return;
+      }
+
+      // 3. Fetch Order Details using centralized Api
+      try {
+        // Attempt to fetch the specific order
+        const order = await Api.get(`/orders/${orderId}`);
+        populateOrderDetails(order);
+      } catch (error) {
+        console.warn('Direct fetch failed, falling back to user orders array.', error);
+        // Fallback: If /orders/{id} isn't exposed, fetch all user orders and find it
+        fallbackLoadOrder(orderId);
+      }
+
+      // Button functionality
+      document.getElementById('downloadInvoiceBtn')?.addEventListener('click', function () {
+        if (!currentOrderData) {
+          if (window.showCustomAlert) window.showCustomAlert('Order details not loaded yet.', 'warning');
+          return;
+        }
+
+        const order = currentOrderData;
+        const formattedId = `ORD-2026-${String(order.id).padStart(4, '0')}`;
+        const orderDateObj = new Date(order.orderDate || Date.now());
+        const orderDate = orderDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const priceStr = `Rs. ${parseFloat(order.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+        // Create printable invoice window
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+        <html>
+        <head>
+          <title>Invoice - ${formattedId}</title>
+          <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; color: #333; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #00F2FE; padding-bottom: 20px; margin-bottom: 30px; }
+            .logo { font-size: 28px; font-weight: bold; color: #00F2FE; }
+            .invoice-title { font-size: 24px; color: #555; }
+            .details { display: flex; justify-content: space-between; margin-bottom: 40px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+            th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+            th { background-color: #f8f9fa; }
+            .total-row { font-weight: bold; font-size: 1.2em; }
+            .footer { text-align: center; margin-top: 50px; font-size: 0.9em; color: #888; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="logo">Teckzuno Store</div>
+            <div class="invoice-title">INVOICE</div>
+          </div>
+          
+          <div class="details">
+            <div>
+              <strong>Order Number:</strong> ${formattedId}<br>
+              <strong>Order Date:</strong> ${orderDate}<br>
+              <strong>Payment Method:</strong> Cash on Delivery
+            </div>
+            <div style="text-align: right;">
+              <strong>Billed To:</strong><br>
+              Customer Details<br>
+              (Teckzuno Member)
+            </div>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${order.productName || 'Teckzuno Product'}</td>
+                <td>${order.quantity || 1}</td>
+                <td>${priceStr}</td>
+                <td>${priceStr}</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="3" style="text-align: right;">Total Amount:</td>
+                <td>${priceStr}</td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div class="footer">
+            Thank you for your purchase!<br>
+            If you have any questions, please contact info@teckzuno.com
+          </div>
+          
+          <script>
+            window.onload = function() {
+              window.print();
+            }
+          <\/script>
+        </body>
+        </html>
+      `);
+        printWindow.document.close();
+      });
+
+      document.getElementById('contactSupportBtn')?.addEventListener('click', function () {
+        if (window.showCustomAlert) window.showCustomAlert('Redirecting to WhatsApp...', 'info');
+
+        const adminWhatsAppNumber = "94779724481";
+        let message = "Hello Teckzuno Support! I need help.";
+
+        if (currentOrderData && currentOrderData.id) {
+          const formattedId = `ORD-2026-${String(currentOrderData.id).padStart(4, '0')}`;
+          message = `Hello Teckzuno Support! I need help with my Order #${formattedId}.`;
+        }
+
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappUrl = `https://wa.me/${adminWhatsAppNumber}?text=${encodedMessage}`;
+
+        window.open(whatsappUrl, '_blank');
+      });
+    });
+
+    async function fallbackLoadOrder(orderId) {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        if (window.showCustomAlert) window.showCustomAlert('Session expired. Please log in.', 'error');
+        return;
+      }
+      try {
+        let orders = [];
+        try {
+          orders = await Api.get(`/orders/user/${userId}`);
+        } catch (apiErr) {
+          console.warn('API fetch failed in fallback, checking local storage', apiErr);
+        }
+
+        const localOrders = JSON.parse(localStorage.getItem('localOrders') || '[]');
+        const userLocalOrders = localOrders.filter(o => o.userId == userId);
+
+        orders = [...orders, ...userLocalOrders];
+
+        const order = orders.find(o => String(o.id) === String(orderId));
+        if (order) {
+          populateOrderDetails(order);
+        } else {
+          document.querySelector('.order-details-container').innerHTML = '<h2 style="text-align:center; margin-top: 50px; color: red;">Error: Order not found or unauthorized.</h2>';
+        }
+      } catch (e) {
+        console.error('Fallback failed', e);
+        if (window.showCustomAlert) window.showCustomAlert('Failed to load order details.', 'error');
+      }
+    }
+
+    function populateOrderDetails(order) {
+      currentOrderData = order;
+      // 1. Format Data
+      const formattedId = `ORD-2026-${String(order.id).padStart(4, '0')}`;
+      const orderDateObj = new Date(order.orderDate || Date.now());
+      const orderDate = orderDateObj.toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      // Estimated delivery (3 days after order)
+      const deliveryDateObj = new Date(orderDateObj);
+      deliveryDateObj.setDate(deliveryDateObj.getDate() + 3);
+      const deliveryDate = deliveryDateObj.toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      // 2. Update Header Text Elements
+      document.getElementById('displayOrderIdTop').textContent = `Order #${formattedId}`;
+      document.getElementById('displayOrderId').textContent = formattedId;
+      document.getElementById('displayOrderDate').textContent = orderDate;
+      document.getElementById('displayDeliveryDate').textContent = deliveryDate;
+
+      // 3. Update Status Badge
+      const statusElement = document.getElementById('displayOrderStatus');
+      const statusText = order.status || 'Processing';
+      statusElement.textContent = statusText;
+
+      statusElement.className = 'order-status'; // reset
+      if (statusText === 'Delivered' || statusText === 'Completed') statusElement.classList.add('status-delivered');
+      else if (statusText === 'Shipped') statusElement.classList.add('status-shipped');
+      else statusElement.classList.add('status-processing');
+
+      // 4. Update Tracking Steps UI
+      const steps = document.querySelectorAll('.step');
+      let currentStep = 1; // 1 = Placed
+      if (statusText === 'Processing') currentStep = 2;
+      if (statusText === 'Shipped') currentStep = 3;
+      if (statusText === 'Delivered') currentStep = 4;
+      if (statusText === 'Completed') currentStep = 5;
+
+      steps.forEach((step, index) => {
+        step.classList.remove('completed', 'active');
+        if (index < currentStep - 1) {
+          step.classList.add('completed');
+        } else if (index === currentStep - 1) {
+          step.classList.add('active');
+        }
+      });
+
+      // 5. Update Items List
+      const itemsContainer = document.getElementById('orderItemsList');
+      let imageUrl = order.productImageUrl || 'https://placehold.co/100x100?text=No+Image';
+
+      // Ensure backend image paths resolve properly
+      if (imageUrl.startsWith('/uploads/')) {
+        imageUrl = CONFIG.API_BASE_URL.replace('/api', '') + imageUrl;
+      }
+
+      itemsContainer.innerHTML = `
+        <div class="item-card">
+          <div class="item-image" style="background: transparent;">
+            <a href="product-details.html?id=${order.productId}" style="text-decoration: none; color: inherit; display: block; width: 100%; height: 100%;">
+              <img src="${imageUrl}" alt="${order.productName || 'Product'}" onerror="this.onerror=null; this.src='https://placehold.co/100x100?text=No+Image';" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-color);">
+            </a>
+          </div>
+          <div class="item-details">
+            <h4 class="item-name">
+              <a href="product-details.html?id=${order.productId}" style="color: inherit; text-decoration: none;">
+                ${order.productName || 'Teckzuno Product'}
+              </a>
+            </h4>
+            <div class="item-specs">
+              <div>Status: ${statusText}</div>
+              <div>Quantity: ${order.quantity || 1}</div>
+            </div>
+            <div class="item-price">Rs. ${parseFloat(order.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+          </div>
+        </div>
+      `;
+
+      // 6. Update Pricing Summary
+      const priceStr = `Rs. ${parseFloat(order.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('summarySubtotal').textContent = priceStr;
+      document.getElementById('summaryTotal').textContent = priceStr;
+
+      // 7. Add Complete button if appropriate
+      let completeBtn = document.getElementById('completeOrderBtn');
+      if (statusText !== 'Completed' && statusText !== 'Delivered') {
+        if (!completeBtn) {
+          completeBtn = document.createElement('button');
+          completeBtn.id = 'completeOrderBtn';
+          completeBtn.className = 'btn-primary';
+          completeBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+          completeBtn.innerHTML = '<i class="fas fa-check"></i> Mark as Complete';
+          completeBtn.onclick = async function () {
+            if (!confirm('Are you sure you want to mark this order as complete?')) return;
+            try {
+              const orderIdStr = String(order.id);
+              if (orderIdStr.startsWith('LOCAL-')) {
+                let localOrders = JSON.parse(localStorage.getItem('localOrders') || '[]');
+                const localIdx = localOrders.findIndex(o => String(o.id) === orderIdStr);
+                if (localIdx !== -1) {
+                  localOrders[localIdx].status = 'Completed';
+                  localStorage.setItem('localOrders', JSON.stringify(localOrders));
+                }
+              } else {
+                await Api.put(`/orders/${order.id}/complete`, {});
+              }
+              if (window.showCustomAlert) window.showCustomAlert('Order marked as completed!', 'success');
+              else alert('Order marked as completed!');
+              window.location.reload();
+            } catch (error) {
+              console.error('Error completing order:', error);
+              if (window.showCustomAlert) window.showCustomAlert('Failed to update order status.', 'error');
+              else alert('Failed to update order status.');
+            }
+          };
+          const actionButtons = document.querySelector('.action-buttons');
+          if (actionButtons) actionButtons.prepend(completeBtn);
+        }
+      } else {
+        if (completeBtn) completeBtn.remove();
+      }
+    }
+  </script>
+</body>
+
+</html>

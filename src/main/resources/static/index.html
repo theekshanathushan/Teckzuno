@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Business Store | Teckzuno</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="top-bar">
+            <div class="logo-section">
+                <div class="logo">
+                    <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+                            font-weight="bold" font-size="50" fill="#FFFFFF">
+                            Teckzun
+                        </text>
+                        <g transform="translate(210, 25)">
+                            <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="#00F2FE" stroke-width="5"
+                                stroke-linecap="round" />
+                            <line x1="25" y1="0" x2="25" y2="18" stroke="#00F2FE" stroke-width="5"
+                                stroke-linecap="round" />
+                        </g>
+                        <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+                            font-size="14" fill="#3CA9E8" letter-spacing="0.5">
+                            Smart Tech. Smarter Living.
+                        </text>
+                    </svg>
+                </div>
+            </div>
+            <div class="nav-section">
+                <nav class="main-nav">
+                    <ul class="nav-menu">
+                        <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="#products"><i class="fas fa-box"></i> Products</a></li>
+                        <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+                        <li><a href="#contact"><i class="fas fa-phone"></i> Contact</a></li>
+                    </ul>
+                    <button class="mobile-menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </nav>
+            </div>
+            <div class="action-section">
+                <div class="theme-toggle">
+                    <button class="theme-btn" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" placeholder="Search...">
+                    <button><i class="fas fa-search"></i></button>
+                </div>
+                <div class="cart-section">
+                    <a href="#" class="cart-link" id="cartIcon">
+                        <i class="fas fa-shopping-cart"></i>
+                        Cart
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+                <div class="auth-dropdown" id="authContainer">
+                    <button class="auth-toggle" id="authToggle">
+                        <i class="fas fa-user"></i>
+                        <span id="userNameDisplay">Account</span>
+                        <i class="fas fa-chevron-down auth-arrow"></i>
+                    </button>
+                    <div class="auth-dropdown-menu" id="authDropdown">
+                        <div id="loggedOutOptions">
+                            <a href="login.html" class="auth-option sign-in-option">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Sign In
+                            </a>
+                            <a href="register.html" class="auth-option register-option">
+                                <i class="fas fa-user-plus"></i>
+                                Register
+                            </a>
+                        </div>
+                        <div id="loggedInOptions" style="display: none;">
+                            <a href="my-orders.html" class="auth-option">
+                                <i class="fas fa-shopping-bag"></i>
+                                My Orders
+                            </a>
+                            <a href="#" class="auth-option" id="logoutOption">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="category-nav-bar">
+        <div class="container">
+            <div class="cat-nav-wrapper">
+                <div class="all-categories-btn">
+                    <i class="fas fa-bars"></i>
+                    <span>All Categories</span>
+                    <div class="categories-dropdown">
+                        <ul class="categories-list">
+                            <li style="padding: 1.5rem; text-align: center; color: #666;">
+                                <i class="fas fa-spinner fa-spin"></i> Loading categories...
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <ul class="cat-links">
+                    <li style="color: white; opacity: 0.8;"><i class="fas fa-spinner fa-spin"></i></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <section class="hero-section" id="home">
+        <div class="hero-background">
+            <div class="gradient-overlay"></div>
+            <div class="animated-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+        </div>
+        <div class="container hero-container">
+            <div class="hero-content-wrapper">
+                <div class="hero-text-content">
+                    <div class="hero-badge animate-slide-down">
+                        <span>PREMIUM TECH STORE</span>
+                    </div>
+                    <h1 class="hero-title animate-fade-in-up">
+                        <span class="title-line-1">Discover the Future of <span
+                                style="color: #00b2fe;">Technology</span></span>
+                    </h1>
+                    <p class="hero-subtitle animate-fade-in-up delay-1">
+                        Shop premium tech products with exclusive deals, fast delivery, and 24/7 customer support
+                    </p>
+                    <div class="hero-stats animate-fade-in-up delay-2">
+                        <div class="stat-item">
+                            <div class="stat-number counter" data-target="50000">0</div>
+                            <div class="stat-label">Happy Customers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number counter" data-target="10000">0</div>
+                            <div class="stat-label">Products Sold</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number counter" data-target="500">0</div>
+                            <div class="stat-label">Global Brands</div>
+                        </div>
+                    </div>
+                    <div class="hero-buttons animate-fade-in-up delay-3">
+                        <button class="primary-cta">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span>Shop Now</span>
+                        </button>
+                        <button class="secondary-cta">
+                            <i class="fas fa-play"></i>
+                            <span>Watch Demo</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="tech-device animate-float">
+                        <div class="device-screen">
+                            <div class="screen-content">
+                                <i class="fas fa-laptop"></i>
+                            </div>
+                        </div>
+                        <div class="device-shadow"></div>
+                    </div>
+                    <div class="floating-elements">
+                        <div class="floating-item item-1">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="floating-item item-2">
+                            <i class="fas fa-headphones"></i>
+                        </div>
+                        <div class="floating-item item-3">
+                            <i class="fas fa-tablet-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured Products</h2>
+                <p class="section-subtitle">Our top picks for premium tech experiences</p>
+            </div>
+
+            <div class="products-grid">
+                <div style="grid-column: 1/-1; text-align: center; padding: 3rem 0; color: #666;">
+                    <i class="fas fa-spinner fa-spin fa-3x" style="color: #00b2fe; margin-bottom: 1rem;"></i>
+                    <p style="font-size: 1.2rem;">Loading latest tech...</p>
+                </div>
+            </div>
+
+            <div class="section-footer">
+                <button class="view-all-btn">View All Products</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="promo-section">
+        <div class="container">
+            <div class="promo-banner">
+                <h2>Special Offers This Week</h2>
+                <p>Up to 50% off selected items. Limited time only!</p>
+                <button class="promo-button">View Deals</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="trust-section" id="about">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose teckzuno?</h2>
+                <p class="section-subtitle">We deliver excellence in every aspect of your shopping experience</p>
+            </div>
+            <div class="trust-stats">
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Secure Shopping</h3>
+                    <p>Bank-grade security for all transactions with SSL encryption</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-truck"></i>
+                    <h3>Fast Delivery</h3>
+                    <p>Quick and reliable shipping worldwide with tracking</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-sync-alt"></i>
+                    <h3>Easy Returns</h3>
+                    <p>30-day return policy for your peace of mind</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-headset"></i>
+                    <h3>24/7 Support</h3>
+                    <p>Customer service available around the clock</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter-section">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2>Stay Updated with Tech Trends</h2>
+                <p>Get the latest updates on new products, exclusive deals, and tech insights</p>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Enter your email address" required>
+                    <button type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>TECKZUNO</h3>
+                    <p>Your trusted online shopping destination for quality tech products and exceptional service.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#products"><i class="fas fa-chevron-right"></i> Products</a></li>
+                        <li><a href="#categories"><i class="fas fa-chevron-right"></i> Categories</a></li>
+                        <li><a href="#about"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Contact Us</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Shipping Policy</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Returns & Refunds</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <div class="contact-info">
+                        <p><i class="fas fa-map-marker-alt"></i> 123 Business Street, City</p>
+                        <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                        <p><i class="fas fa-envelope"></i> info@teckzuno.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 TECKZUNO. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="cart-overlay" id="cartOverlay">
+        <div class="cart-modal">
+            <div class="cart-header">
+                <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+                <button class="close-cart" id="closeCart"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="cart-items" id="cartItemsContainer">
+                <div class="empty-cart-message">Your cart is empty.</div>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartTotalAmount">Rs. 0.00</span>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-widget-container">
+        <button class="chat-toggle-btn" id="chatToggleBtn">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <h3><i class="fas fa-headset"></i> Teckzuno Support</h3>
+                <button class="close-chat" id="closeChatBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message system-message">
+                    ðŸ‘‹ Hello! Welcome to Teckzuno Support. How can we assist you today?
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Type your message...">
+                <button id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

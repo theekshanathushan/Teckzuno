@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics - Teckzuno Admin</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    const savedTheme = localStorage.getItem('store-theme'); // Matches config.js storage key
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.documentElement.classList.add('dark-mode');
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary-color: #00F2FE;
+      --secondary-color: #4FACFE;
+      --black: #000000;
+      --white: #ffffff;
+      --background-color: #ffffff;
+      --text-color: #000000;
+      --header-bg: linear-gradient(135deg, var(--black), var(--primary-color));
+      --card-bg: #ffffff;
+      --border-color: #e0e0e0;
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --section-bg: #f8f9fa;
+    }
+
+    :root.dark-mode {
+      --background-color: #0a0a0a;
+      --text-color: #ffffff;
+      --header-bg: #000000;
+      --card-bg: #1a1a1a;
+      --border-color: #444444;
+      --card-shadow: 0 10px 30px rgba(0, 242, 254, 0.15);
+      --section-bg: #121212;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: var(--background-color); color: var(--text-color); transition: background-color 0.3s, color 0.3s; }
+
+    /* Shared Styles (Header & Sidebar) */
+    .admin-header { background: var(--header-bg); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 25px rgba(0, 242, 254, 0.3); border-bottom: 3px solid var(--primary-color); }
+    .logo-svg { height: 40px; } /* Adjusted size to fit header better */
+
+    .header-controls { display: flex; gap: 1.5rem; align-items: center; }
+    .icon-btn { background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; transition: color 0.3s ease; }
+    .icon-btn:hover { color: var(--primary-color); }
+
+    .admin-layout { display: flex; min-height: calc(100vh - 75px); }
+
+    .nav-sidebar { width: 260px; background: linear-gradient(180deg, var(--card-bg), var(--section-bg)); border-right: 2px solid var(--primary-color); padding: 1.5rem 0; }
+    .nav-link { display: flex; align-items: center; padding: 0.85rem 1.5rem; color: var(--text-color); text-decoration: none; border-left: 4px solid transparent; transition: all 0.3s ease; }
+    .nav-link:hover, .nav-link.active { color: var(--primary-color); border-left: 4px solid var(--primary-color); background: rgba(0,242,254,0.1); }
+    .nav-icon { width: 20px; margin-right: 0.75rem; text-align: center; }
+
+    /* Main Content */
+    .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+    .page-title { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    /* Charts Grid */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    @media(max-width: 992px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card { background: var(--card-bg); border-radius: 15px; padding: 1.5rem; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); }
+    .chart-card h3 { margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; }
+    .chart-container { position: relative; height: 300px; width: 100%; }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .data-table th, .data-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .data-table th { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: var(--black); font-weight: 600; }
+    .text-danger { color: #ef4444; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<header class="admin-header">
+  <svg class="logo-svg" viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg">
+    <text x="0" y="40" font-weight="bold" font-size="32" fill="white">Teckzuno Admin</text>
+  </svg>
+
+  <div class="header-controls">
+    <button id="themeToggle" class="icon-btn" title="Toggle Theme">
+      <i class="fas fa-moon"></i>
+    </button>
+    <button id="logoutBtn" class="icon-btn" title="Logout">
+      <i class="fas fa-sign-out-alt"></i>
+    </button>
+  </div>
+</header>
+
+<div class="admin-layout">
+  <nav class="nav-sidebar">
+    <a href="admin-modern.html" class="nav-link"><i class="nav-icon fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+    <a href="products.html" class="nav-link"><i class="nav-icon fas fa-box-open"></i><span>Products</span></a>
+    <a href="customers.html" class="nav-link"><i class="nav-icon fas fa-users"></i><span>Customers</span></a>
+    <a href="reports.html" class="nav-link active"><i class="nav-icon fas fa-chart-line"></i><span>Analytics</span></a>
+  </nav>
+
+  <main class="main-content">
+    <h1 class="page-title">Analytics & Reports</h1>
+    <p style="margin-bottom: 2rem; opacity: 0.8;">Analyze your store's performance and inventory health.</p>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-area" style="color: var(--primary-color);"></i> Revenue Trend (30 Days)</h3>
+        <div class="chart-container"><canvas id="salesChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fas fa-user-plus" style="color: var(--secondary-color);"></i> Daily Registrations</h3>
+        <div class="chart-container"><canvas id="usersChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fas fa-fire" style="color: #f59e0b;"></i> Most Popular Products</h3>
+        <div class="chart-container"><canvas id="productsChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-pie" style="color: #10b981;"></i> Order Status Overview</h3>
+        <div class="chart-container"><canvas id="statusChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom: 2rem;">
+      <h3><i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i> Low Stock Alerts</h3>
+      <table class="data-table">
+        <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Current Stock</th>
+        </tr>
+        </thead>
+        <tbody id="lowStockBody">
+        <tr><td colspan="4" style="text-align: center;">Loading alerts...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script src="../config.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Check if user is logged in, redirect if not
+    if (typeof Auth !== 'undefined' && !Auth.isAuthenticated()) {
+      window.location.href = '../login.html';
+    }
+
+    // Secure logout functionality using your centralized Auth object
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (typeof Auth !== 'undefined') {
+          Auth.logout();
+        } else {
+          localStorage.removeItem('token');
+          window.location.href = '../login.html';
+        }
+      });
+    }
+  });
+</script>
+
+<script src="js/reports.js"></script>
+
+</body>
+</html>

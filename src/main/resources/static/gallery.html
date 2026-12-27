@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Gallery - Teckzuno</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<!-- Header -->
+<header>
+  <div class="top-bar">
+    <div class="logo-section">
+      <div class="logo">
+        <svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#00F2FE;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#4FACFE;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <text x="10" y="60" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="bold" font-size="50" fill="#FFFFFF">
+            Teckzun
+          </text>
+          <g transform="translate(210, 25)">
+            <path d="M 15 5 A 18 18 0 1 0 35 5" fill="none" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+            <line x1="25" y1="0" x2="25" y2="18" stroke="#00F2FE" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <text x="20" y="85" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#3CA9E8" letter-spacing="0.5">
+            Smart Tech. Smarter Living.
+          </text>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-section">
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="#products"><i class="fas fa-box"></i> Products</a></li>
+          <li class="dropdown">
+            <a href="#categories" class="dropdown-toggle" id="categoryDropdown">
+              <i class="fas fa-th-large"></i>
+              <span class="selected-category">All Categories</span>
+              <i class="fas fa-chevron-down dropdown-arrow"></i>
+            </a>
+            <div class="dropdown-container">
+              <div class="dropdown-header">
+                <h4>Select Category</h4>
+              </div>
+              <ul class="dropdown-list" id="categoryList">
+                <li><a href="#" data-category="electronics"><i class="fas fa-laptop"></i> Electronics</a></li>
+                <li><a href="#" data-category="mobile-phones"><i class="fas fa-mobile-alt"></i> Mobile Phones</a></li>
+                <li><a href="#" data-category="audio-gear"><i class="fas fa-headphones"></i> Audio Gear</a></li>
+                <li><a href="#" data-category="tablets"><i class="fas fa-tablet-alt"></i> Tablets</a></li>
+                <li><a href="#" data-category="cameras"><i class="fas fa-camera"></i> Cameras</a></li>
+                <li><a href="#" data-category="tv-home-theater"><i class="fas fa-tv"></i> TVs & Home Theater</a></li>
+                <li><a href="#" data-category="gaming"><i class="fas fa-gamepad"></i> Gaming</a></li>
+                <li><a href="#" data-category="wearables"><i class="fas fa-watch"></i> Wearables</a></li>
+              </ul>
+              <div class="dropdown-footer">
+                <button class="clear-selection" id="clearCategory">
+                  <i class="fas fa-times"></i> Clear Selection
+                </button>
+              </div>
+            </div>
+          </li>
+          <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+          <li><a href="#contact"><i class="fas fa-phone"></i> Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="action-section">
+      <div class="theme-toggle">
+        <button class="theme-btn" id="themeToggle">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Search...">
+        <button><i class="fas fa-search"></i></button>
+      </div>
+      <div class="cart-section">
+        <a href="#" class="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          Cart
+          <span class="cart-count">3</span>
+        </a>
+      </div>
+      <div class="auth-dropdown">
+        <button class="auth-toggle" id="authToggle">
+          <i class="fas fa-user"></i>
+          Account
+          <i class="fas fa-chevron-down auth-arrow"></i>
+        </button>
+        <div class="auth-dropdown-menu" id="authDropdown">
+          <a href="login.html" class="auth-option sign-in-option">
+            <i class="fas fa-sign-in-alt"></i>
+            Sign In
+          </a>
+          <a href="register.html" class="auth-option register-option">
+            <i class="fas fa-user-plus"></i>
+            Register
+          </a>
+          <a href="my-orders.html" class="auth-option">
+            <i class="fas fa-shopping-bag"></i>
+            My Orders
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Gallery Header -->
+<section class="gallery-header">
+  <div class="container">
+    <h1>Our Premium Collection</h1>
+    <p>Explore our latest innovations and smart solutions</p>
+  </div>
+</section>
+
+<!-- Image Gallery -->
+<section class="image-gallery">
+  <div class="container">
+    <div class="gallery-container">
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/00F2FE/white?text=Device+1" alt="Smart Device 1">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/4FACFE/white?text=Device+2" alt="Smart Device 2">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/009DFF/white?text=Device+3" alt="Smart Device 3">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/0077B6/white?text=Device+4" alt="Smart Device 4">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/005F8C/white?text=Device+5" alt="Smart Device 5">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+      <div class="gallery-img">
+        <img src="https://placehold.co/400x300/004C73/white?text=Device+6" alt="Smart Device 6">
+        <div class="gallery-overlay">
+          <i class="fas fa-search-plus"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Video Showcase -->
+<section class="video-showcase">
+  <div class="container">
+    <h2>See Our Products in Action</h2>
+    <div class="video-container">
+      <div class="video-placeholder">
+        <i class="fas fa-play-circle"></i>
+        <p>Product Demo Video</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials with Images -->
+<section class="customer-gallery">
+  <div class="container">
+    <h2>What Our Customers Say</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="customer-img">
+          <img src="https://placehold.co/80x80/00F2FE/white?text=Customer+1" alt="Customer 1">
+        </div>
+        <div class="testimonial-content">
+          <p>"The smart watch has completely transformed my daily routine. The health tracking features are incredibly accurate!"</p>
+          <h4>Sarah Johnson</h4>
+          <div class="rating">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="customer-img">
+          <img src="https://placehold.co/80x80/4FACFE/white?text=Customer+2" alt="Customer 2">
+        </div>
+        <div class="testimonial-content">
+          <p>"Fast delivery and excellent customer service. The wireless headphones exceeded my expectations in sound quality."</p>
+          <h4>Michael Chen</h4>
+          <div class="rating">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star-half-alt"></i>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="customer-img">
+          <img src="https://placehold.co/80x80/009DFF/white?text=Customer+3" alt="Customer 3">
+        </div>
+        <div class="testimonial-content">
+          <p>"The smart home hub integration was seamless. Now I can control everything from my phone with ease."</p>
+          <h4>Emma Rodriguez</h4>
+          <div class="rating">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="product-grid">
+  <div class="product-card">
+    <div class="product-image">
+      <i class="fas fa-laptop"></i>
+    </div>
+    <div class="product-info">
+      <h3>Gaming Laptop Pro</h3>
+      <div class="product-rating">
+        <div class="stars">
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star-half-alt"></i>
+        </div>
+        <span>(128)</span>
+      </div>
+      <p class="product-description">High-performance gaming laptop with RTX 4070 graphics and 144Hz display.</p>
+      <div class="product-price">
+        <span class="current-price">$1,299.99</span>
+        <span class="original-price">$1,499.99</span>
+      </div>
+      <a href="../product-details.html" class="product-link">
+        <button class="btn-primary">
+          <i class="fas fa-info-circle"></i> View Details
+        </button>
+      </a>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="product-image">
+      <i class="fas fa-mobile-alt"></i>
+    </div>
+    <div class="product-info">
+      <h3>Smartphone X Pro</h3>
+      <div class="product-rating">
+        <div class="stars">
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="far fa-star"></i>
+        </div>
+        <span>(256)</span>
+      </div>
+      <p class="product-description">Latest flagship smartphone with triple camera system and 5G connectivity.</p>
+      <div class="product-price">
+        <span class="current-price">$899.99</span>
+        <span class="original-price">$999.99</span>
+      </div>
+      <a href="../product-details.html" class="product-link">
+        <button class="btn-primary">
+          <i class="fas fa-info-circle"></i> View Details
+        </button>
+      </a>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="product-image">
+      <i class="fas fa-headphones"></i>
+    </div>
+    <div class="product-info">
+      <h3>Wireless Headphones</h3>
+      <div class="product-rating">
+        <div class="stars">
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+          <i class="fas fa-star"></i>
+        </div>
+        <span>(89)</span>
+      </div>
+      <p class="product-description">Premium noise-cancelling headphones with 30-hour battery life.</p>
+      <div class="product-price">
+        <span class="current-price">$199.99</span>
+        <span class="original-price">$249.99</span>
+      </div>
+      <a href="../product-details.html" class="product-link">
+        <button class="btn-primary">
+          <i class="fas fa-info-circle"></i> View Details
+        </button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
