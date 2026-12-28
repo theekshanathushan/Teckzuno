@@ -3,6 +3,9 @@ package com.teckzun.ebusiness.controller;
 import com.teckzun.ebusiness.dto.ProductDto;
 import com.teckzun.ebusiness.model.Product;
 import com.teckzun.ebusiness.service.ProductService;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,24 +14,25 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = "*") // Adjust for production
 public class ProductController {
+
+    private static final Logger log = LoggerFactory.getLogger(ProductController.class);
+    private static final long MAX_IMAGE_SIZE_BYTES = 5L * 1024 * 1024; // 5 MB
+    private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/webp", "image/gif"
+    );
 
     @Autowired
     private ProductService productService;
-
-    // UPLOAD_DIRECTORY is removed as we now use Base64 storage in DB.
 
     @GetMapping
     public ResponseEntity<List<Product>> getAllProducts() {
@@ -44,21 +48,19 @@ public class ProductController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> createProduct(@RequestBody ProductDto productDto) {
+    public ResponseEntity<?> createProduct(@Valid @RequestBody ProductDto productDto) {
         try {
             return new ResponseEntity<>(productService.addProduct(productDto), HttpStatus.CREATED);
         } catch (Exception e) {
-            e.printStackTrace();
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Database error: Payload might be too large. Ensure image columns are LONGTEXT.");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+            log.error("Failed to create product", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Database error while saving product."));
         }
     }
 
-    // THIS IS THE CRITICAL UPDATE
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody ProductDto productDto) {
+    public ResponseEntity<?> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDto productDto) {
         try {
             Product updatedProduct = productService.updateProduct(id, productDto);
             if (updatedProduct != null) {
@@ -66,10 +68,9 @@ public class ProductController {
             }
             return ResponseEntity.notFound().build();
         } catch (Exception e) {
-            e.printStackTrace();
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Database error: Payload might be too large. Ensure image columns are LONGTEXT.");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+            log.error("Failed to update product {}", id, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "Database error while updating product."));
         }
     }
 
@@ -84,28 +85,54 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, String>> uploadImage(@RequestParam("file") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
+        if (file == null || file.isEmpty()) {
+            response.put("message", "File is required.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
+        if (file.getSize() > MAX_IMAGE_SIZE_BYTES) {
+            response.put("message", "Image exceeds maximum allowed size of 5MB.");
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(response);
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType.toLowerCase())) {
+            response.put("message", "Unsupported image type. Allowed types: JPEG, PNG, WEBP, GIF.");
+            return ResponseEntity.badRequest().body(response);
+        }
+
         try {
-            // Read file bytes and encode to Base64
             byte[] bytes = file.getBytes();
-            String base64Encoded = java.util.Base64.getEncoder().encodeToString(bytes);
-            
-            // Determine content type
-            String contentType = file.getContentType();
-            if (contentType == null || contentType.isEmpty()) {
-                contentType = "image/jpeg"; // default fallback
+            if (!hasValidImageSignature(bytes, contentType.toLowerCase())) {
+                response.put("message", "File content does not match a valid image signature.");
+                return ResponseEntity.badRequest().body(response);
             }
-            
-            // Create data URI
-            String imageUrl = "data:" + contentType + ";base64," + base64Encoded;
-            
+
+            String base64Encoded = Base64.getEncoder().encodeToString(bytes);
+            String imageUrl = "data:" + contentType.toLowerCase() + ";base64," + base64Encoded;
+
             response.put("imageUrl", imageUrl);
             response.put("message", "File processed to Base64 successfully");
 
             return ResponseEntity.ok(response);
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Failed to process uploaded image", e);
             response.put("message", "File processing failed");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+    private boolean hasValidImageSignature(byte[] bytes, String contentType) {
+        if (bytes == null || bytes.length < 12) {
+            return false;
+        }
+        return switch (contentType) {
+            case "image/jpeg" -> (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF;
+            case "image/png" -> (bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+            case "image/gif" -> bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == '8';
+            case "image/webp" -> bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                    && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+            default -> false;
+        };
     }
 }

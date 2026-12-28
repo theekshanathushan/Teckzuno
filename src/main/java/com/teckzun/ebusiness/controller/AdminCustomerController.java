@@ -1,9 +1,12 @@
 package com.teckzun.ebusiness.controller;
 
+import com.teckzun.ebusiness.dto.UserRegistrationDto;
+import com.teckzun.ebusiness.dto.UserResponseDto;
 import com.teckzun.ebusiness.model.User;
 import com.teckzun.ebusiness.repository.UserRepository;
-import com.teckzun.ebusiness.dto.UserRegistrationDto;
 import com.teckzun.ebusiness.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,67 +33,88 @@ public class AdminCustomerController {
         this.passwordEncoder = passwordEncoder;
     }
 
+    private boolean isAdminAccount(User user) {
+        return user.getRoles() != null && user.getRoles().contains("ROLE_ADMIN");
+    }
+
     // 1. READ: List all customers (Users with ROLE_USER)
     @GetMapping
-    public List<User> getAllCustomers() {
+    public List<UserResponseDto> getAllCustomers() {
         return userRepository.findAll().stream()
-                .filter(user -> user.getRoles().contains("ROLE_USER"))
+                .filter(user -> user.getRoles() != null && user.getRoles().contains("ROLE_USER"))
+                .map(UserResponseDto::from)
                 .collect(Collectors.toList());
     }
 
     // 2. READ: Get specific customer details
     @GetMapping("/{id}")
-    public ResponseEntity<User> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDto> getCustomerById(@PathVariable Long id) {
         return userRepository.findById(id)
+                .map(UserResponseDto::from)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // 3. CREATE: Register a new customer account
     @PostMapping
-    public ResponseEntity<?> createCustomer(@RequestBody UserRegistrationDto registrationDto) {
+    public ResponseEntity<?> createCustomer(@Valid @RequestBody UserRegistrationDto registrationDto) {
         if (userService.existsByEmail(registrationDto.getEmail())) {
             return ResponseEntity.badRequest().body(Map.of("message", "Email already exists"));
         }
-        return ResponseEntity.ok(userService.save(registrationDto));
+        return ResponseEntity.ok(UserResponseDto.from(userService.save(registrationDto)));
     }
 
     // 4. UPDATE: Modify customer details (Name, Phone, Password)
     @PutMapping("/{id}")
     public ResponseEntity<?> updateCustomer(@PathVariable Long id, @RequestBody Map<String, String> updates) {
-        return userRepository.findById(id).map(user -> {
+        return userRepository.findById(id).<ResponseEntity<?>>map(user -> {
+            if (isAdminAccount(user)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "Admin accounts cannot be modified via customer management."));
+            }
             if (updates.containsKey("fullName")) {
                 user.setFullName(updates.get("fullName"));
             }
             if (updates.containsKey("phoneNumber")) {
                 user.setPhoneNumber(updates.get("phoneNumber"));
             }
-            if (updates.containsKey("password") && !updates.get("password").isEmpty()) {
+            if (updates.containsKey("password") && updates.get("password") != null && !updates.get("password").isEmpty()) {
+                if (updates.get("password").length() < 6) {
+                    return ResponseEntity.badRequest()
+                            .body(Map.of("message", "Password must be at least 6 characters."));
+                }
                 user.setPassword(passwordEncoder.encode(updates.get("password")));
             }
-            userRepository.save(user);
-            return ResponseEntity.ok(user);
+            User saved = userRepository.save(user);
+            return ResponseEntity.ok(UserResponseDto.from(saved));
         }).orElse(ResponseEntity.notFound().build());
     }
 
     // 5. UPDATE: Toggle account status (Enable/Disable Access)
     @PatchMapping("/{id}/status")
     public ResponseEntity<?> toggleStatus(@PathVariable Long id) {
-        return userRepository.findById(id).map(user -> {
+        return userRepository.findById(id).<ResponseEntity<?>>map(user -> {
+            if (isAdminAccount(user)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "Admin accounts cannot be disabled via customer management."));
+            }
             user.setEnabled(!user.isEnabled());
             userRepository.save(user);
-            return ResponseEntity.ok().build();
+            return ResponseEntity.ok(UserResponseDto.from(user));
         }).orElse(ResponseEntity.notFound().build());
     }
 
     // 6. DELETE: Remove a customer account completely
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCustomer(@PathVariable Long id) {
-        if (userRepository.existsById(id)) {
+        return userRepository.findById(id).<ResponseEntity<?>>map(user -> {
+            if (isAdminAccount(user)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "Admin accounts cannot be deleted via customer management."));
+            }
             userRepository.deleteById(id);
             return ResponseEntity.ok().build();
-        }
-        return ResponseEntity.notFound().build();
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     // 7. READ: Get REAL Customer Activity Logs based on DB timestamps

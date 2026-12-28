@@ -69,23 +69,27 @@ async function loadManageCategories() {
             return;
         }
 
+        const esc = window.escapeHtml || (v => String(v ?? ''));
         categories.forEach(cat => {
             const tr = document.createElement('tr');
-            // Escape single quotes in the category name to prevent HTML injection issues in the onclick handler
-            const safeName = cat.name.replace(/'/g, "\\'");
+            const safeId = Number(cat.id) || 0;
 
             tr.innerHTML = `
-                <td><strong>#${cat.id}</strong></td>
-                <td><i class="fas fa-tag" style="color: var(--primary-color); margin-right: 8px;"></i> ${cat.name}</td>
+                <td><strong>#${safeId}</strong></td>
+                <td><i class="fas fa-tag" style="color: var(--primary-color); margin-right: 8px;"></i> ${esc(cat.name)}</td>
                 <td style="display: flex; gap: 10px;">
-                    <button onclick="editCategory(${cat.id}, '${safeName}')" class="btn-icon" title="Edit Category">
+                    <button type="button" class="btn-icon edit-cat-btn" title="Edit Category">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button onclick="deleteCategory(${cat.id})" class="btn-icon" style="color: #ef4444; border-color: #ef4444;" title="Delete Category">
+                    <button type="button" onclick="deleteCategory(${safeId})" class="btn-icon" style="color: #ef4444; border-color: #ef4444;" title="Delete Category">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
             `;
+            const editBtn = tr.querySelector('.edit-cat-btn');
+            if (editBtn) {
+                editBtn.addEventListener('click', () => window.editCategory(safeId, cat.name));
+            }
             tbody.appendChild(tr);
         });
 

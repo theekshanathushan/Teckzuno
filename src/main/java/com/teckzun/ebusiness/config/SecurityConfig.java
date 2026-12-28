@@ -1,6 +1,8 @@
 package com.teckzun.ebusiness.config;
 
 import com.teckzun.ebusiness.service.CustomUserDetailsService;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,42 +13,52 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity // CRITICAL: This enables our @PreAuthorize("hasRole('ADMIN')") annotations in
-                      // the controllers
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService customUserDetailsService;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectProvider<AuthRateLimitingFilter> authRateLimitingFilterProvider;
+
+    @Value("${app.cors.allowedOrigins:http://localhost:8080,http://127.0.0.1:8080,http://localhost:5500,http://127.0.0.1:5500}")
+    private String allowedOrigins;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
             CustomUserDetailsService customUserDetailsService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            ObjectProvider<AuthRateLimitingFilter> authRateLimitingFilterProvider) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.customUserDetailsService = customUserDetailsService;
         this.passwordEncoder = passwordEncoder;
+        this.authRateLimitingFilterProvider = authRateLimitingFilterProvider;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Link to the Global CORS config
-                                                                                   // below
-                .csrf(csrf -> csrf.disable()) 
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers
+                        .contentTypeOptions(opt -> {})
+                        .frameOptions(frame -> frame.deny())
+                        .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                )
                 .authorizeHttpRequests(auth -> {
                     // 1. Allow all OPTIONS (Preflight) requests
                     auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
@@ -56,11 +68,24 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**").permitAll();
 
+                    // 2.5 Admin-only API endpoints enforced at HTTP filter layer (defense-in-depth)
+                    auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.POST, "/api/products", "/api/products/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.POST, "/api/categories", "/api/categories/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasRole("ADMIN");
+
+                    // 3. Actuator health check is public; all other actuator endpoints require ADMIN
+                    auth.requestMatchers("/actuator/health").permitAll();
+                    auth.requestMatchers("/actuator/**").hasRole("ADMIN");
+
                     // 4. Static Resources
                     auth.requestMatchers(
-                            "/", "/index.html", "/login.html", "/register.html", 
+                            "/", "/index.html", "/login.html", "/register.html",
                             "/my-orders.html", "/order-details.html", "/product-details.html",
-                            "/products.html", "/gallery.html", "/testimonials.html", 
+                            "/products.html", "/gallery.html", "/testimonials.html",
                             "/about.html", "/contact.html", "/video-bg.html",
                             "/css/**", "/js/**", "/images/**", "/assets/**", "/uploads/**",
                             "/Admin/**", "/*.js", "/*.css", "/*.html"
@@ -74,35 +99,34 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
+        AuthRateLimitingFilter rateLimitFilter = authRateLimitingFilterProvider.getIfAvailable();
+        if (rateLimitFilter != null) {
+            http.addFilterBefore(rateLimitFilter, JwtAuthenticationFilter.class);
+        }
+
         return http.build();
     }
 
     // ==========================================
-    // BULLETPROOF GLOBAL CORS CONFIGURATION
+    // ENVIRONMENT-DRIVEN GLOBAL CORS CONFIGURATION
     // ==========================================
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Use patterns instead of origins for Spring Boot 3 compatibility
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
 
-        // Allow all standard API methods required by REST
+        configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-
-        // Explicitly allow ALL headers (Crucial for the JWT 'Authorization' header and
-        // Content-Type)
-        configuration.setAllowedHeaders(List.of("*"));
-
-        // Expose headers so the frontend fetch API can read them if necessary
-        configuration.setExposedHeaders(List.of("*"));
-
-        // Allow credentials (can be set to false if you are strictly using stateless
-        // JWT without cookies)
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With", "Idempotency-Key"));
+        configuration.setExposedHeaders(List.of("Content-Disposition"));
         configuration.setAllowCredentials(false);
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        // Apply this rule to ALL endpoints
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }

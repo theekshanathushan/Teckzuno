@@ -85,18 +85,22 @@ function renderTable(orders) {
         return;
     }
 
+    const esc = window.escapeHtml || (v => String(v ?? ''));
     orders.forEach(order => {
         const tr = document.createElement('tr');
+        const safeStatus = esc(order.status);
+        const safeDate = esc(order.date);
+        const safeId = Number(order.id) || 0;
 
         // Determine status color
-        let statusBadge = `<span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: rgba(245, 158, 11, 0.15); color: #f59e0b;">${order.status}</span>`;
+        let statusBadge = `<span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: rgba(245, 158, 11, 0.15); color: #f59e0b;">${safeStatus}</span>`;
         if(order.status === 'Completed' || order.status === 'Delivered') {
-            statusBadge = `<span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: rgba(16, 185, 129, 0.15); color: #10b981;">${order.status}</span>`;
+            statusBadge = `<span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; background: rgba(16, 185, 129, 0.15); color: #10b981;">${safeStatus}</span>`;
         }
 
         tr.innerHTML = `
-            <td><strong>#ORD-${new Date(order.date).getFullYear() || 2026}-${String(order.id).padStart(4, '0')}</strong></td>
-            <td>${order.date}</td>
+            <td><strong>#ORD-${new Date(order.date).getFullYear() || 2026}-${String(safeId).padStart(4, '0')}</strong></td>
+            <td>${safeDate}</td>
             <td>${statusBadge}</td>
             <td style="font-weight: 600;">Rs. ${parseFloat(order.amount).toFixed(2)}</td>
         `;

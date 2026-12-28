@@ -18,7 +18,6 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/admin/orders")
-@CrossOrigin(origins = "*", maxAge = 3600)
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminOrderController {
 

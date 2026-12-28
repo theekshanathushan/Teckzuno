@@ -58,15 +58,18 @@ function updateCustomerStats(customers) {
 function renderCustomerTable(customers) {
     const tbody = document.getElementById('customersTableBody');
     if (!tbody) return;
+    const esc = window.escapeHtml || (v => String(v ?? ''));
 
-    tbody.innerHTML = customers.map(cust => `
+    tbody.innerHTML = customers.map(cust => {
+        const safeId = Number(cust.id) || 0;
+        return `
         <tr>
-            <td>#${cust.id}</td>
+            <td>#${safeId}</td>
             <td>
-                <div style="font-weight: 600;">${cust.fullName || 'No Name'}</div>
-                <div style="font-size: 0.85rem; opacity: 0.7;">${cust.phoneNumber || 'No Phone'}</div>
+                <div style="font-weight: 600;">${esc(cust.fullName || 'No Name')}</div>
+                <div style="font-size: 0.85rem; opacity: 0.7;">${esc(cust.phoneNumber || 'No Phone')}</div>
             </td>
-            <td>${cust.email}</td>
+            <td>${esc(cust.email)}</td>
             <td>
                 <span class="status-badge ${cust.enabled ? 'status-active' : 'status-inactive'}">
                     ${cust.enabled ? 'Active' : 'Disabled'}
@@ -74,22 +77,23 @@ function renderCustomerTable(customers) {
             </td>
             <td>
                 <div style="display: flex; gap: 0.5rem;">
-                    <button class="btn-icon" onclick="openEditModal(${cust.id})" title="Edit Customer">
+                    <button class="btn-icon" onclick="openEditModal(${safeId})" title="Edit Customer">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button class="btn-icon" onclick="viewCustomerLogs(${cust.id})" title="View Logs">
+                    <button class="btn-icon" onclick="viewCustomerLogs(${safeId})" title="View Logs">
                         <i class="fas fa-history"></i>
                     </button>
-                    <button class="btn-icon" onclick="toggleCustStatus(${cust.id})" title="${cust.enabled ? 'Disable' : 'Enable'} Account">
+                    <button class="btn-icon" onclick="toggleCustStatus(${safeId})" title="${cust.enabled ? 'Disable' : 'Enable'} Account">
                         <i class="fas ${cust.enabled ? 'fa-user-slash' : 'fa-user-check'}"></i>
                     </button>
-                    <button class="btn-icon" onclick="deleteCustomer(${cust.id})" style="color: #ef4444; border-color: #ef4444;" title="Delete">
+                    <button class="btn-icon" onclick="deleteCustomer(${safeId})" style="color: #ef4444; border-color: #ef4444;" title="Delete">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
             </td>
         </tr>
-    `).join('');
+    `;
+    }).join('');
 }
 
 // ==========================================
@@ -164,16 +168,17 @@ async function viewCustomerLogs(id) {
 
         const container = document.getElementById('logsContainer');
 
+        const esc = window.escapeHtml || (v => String(v ?? ''));
         if (logs.length === 0) {
             container.innerHTML = '<p>No activity logs found for this user.</p>';
         } else {
             container.innerHTML = logs.map(log => `
                 <div class="log-entry">
                     <div>
-                        <div class="log-action">${log.action}</div>
-                        <div class="log-date"><i class="far fa-clock"></i> ${log.date}</div>
+                        <div class="log-action">${esc(log.action)}</div>
+                        <div class="log-date"><i class="far fa-clock"></i> ${esc(log.date)}</div>
                     </div>
-                    <span class="log-ip">${log.ip}</span>
+                    <span class="log-ip">${esc(log.ip)}</span>
                 </div>
             `).join('');
         }

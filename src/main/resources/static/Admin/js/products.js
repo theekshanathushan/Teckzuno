@@ -222,23 +222,27 @@ function renderProductsTable(products) {
     const tableBody = document.getElementById('productsTableBody');
     if(!tableBody) return;
     tableBody.innerHTML = '';
+    const esc = window.escapeHtml || (v => String(v ?? ''));
 
     products.forEach(product => {
         const tr = document.createElement('tr');
         const price = product.price != null ? Number(product.price) : 0;
-        const stock = product.stockQuantity != null ? product.stockQuantity : 0;
-        const img = product.imageUrl || 'https://via.placeholder.com/50';
+        const stock = product.stockQuantity != null ? Number(product.stockQuantity) : 0;
+        const safeId = Number(product.id) || 0;
+        const img = window.sanitizeImageUrl
+            ? window.sanitizeImageUrl(product.imageUrl, 'https://via.placeholder.com/50')
+            : 'https://via.placeholder.com/50';
 
         tr.innerHTML = `
-            <td>${product.id}</td>
-            <td><img src="${img}" width="50" height="50" style="object-fit: cover; border-radius: 8px;" alt="${product.name || 'Product'}"></td>
-            <td>${product.name || 'Unnamed'}</td>
-            <td>${product.category || 'N/A'}</td>
+            <td>${safeId}</td>
+            <td><img src="${esc(img)}" width="50" height="50" style="object-fit: cover; border-radius: 8px;" alt="${esc(product.name || 'Product')}"></td>
+            <td>${esc(product.name || 'Unnamed')}</td>
+            <td>${esc(product.category || 'N/A')}</td>
             <td>Rs. ${price.toFixed(2)}</td>
             <td>${stock}</td>
             <td>
-                <button onclick="editProduct(${product.id})" class="btn-icon"><i class="fas fa-edit"></i></button>
-                <button onclick="deleteProduct(${product.id})" class="btn-icon" style="color: #ef4444;"><i class="fas fa-trash"></i></button>
+                <button onclick="editProduct(${safeId})" class="btn-icon"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteProduct(${safeId})" class="btn-icon" style="color: #ef4444;"><i class="fas fa-trash"></i></button>
             </td>
         `;
         tableBody.appendChild(tr);

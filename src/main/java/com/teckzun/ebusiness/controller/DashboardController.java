@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(origins = "*", maxAge = 3600)
 @PreAuthorize("hasRole('ADMIN')") // Secures the endpoint so only Admins can view stats
 public class DashboardController {
 

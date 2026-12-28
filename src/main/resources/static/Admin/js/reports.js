@@ -164,12 +164,13 @@ async function loadLowStockAlerts() {
             return;
         }
 
+        const esc = window.escapeHtml || (v => String(v ?? ''));
         tbody.innerHTML = products.map(p => `
             <tr>
-                <td>#${p.id}</td>
-                <td><strong>${p.name}</strong></td>
-                <td>${p.category || 'N/A'}</td>
-                <td class="text-danger">${p.stockQuantity} Remaining</td>
+                <td>#${Number(p.id) || 0}</td>
+                <td><strong>${esc(p.name)}</strong></td>
+                <td>${esc(p.category || 'N/A')}</td>
+                <td class="text-danger">${Number(p.stockQuantity) || 0} Remaining</td>
             </tr>
         `).join('');
 

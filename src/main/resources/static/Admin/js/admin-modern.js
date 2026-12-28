@@ -1,8 +1,8 @@
 // ==========================================
 // API CONFIGURATION
 // ==========================================
-const API_BASE_URL = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
-    ? `http://${window.location.hostname}:8080`
+const API_BASE_URL = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ? window.location.origin
     : "http://localhost:8080";
 
 // ==========================================
@@ -44,9 +44,11 @@ window.showCustomAlert = function(message, type = 'info') {
     alertBox.className = `custom-alert ${type}`;
     let iconClass = type === 'success' ? 'fas fa-check-circle' : type === 'error' ? 'fas fa-exclamation-circle' : type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
 
+    const safeType = (window.escapeHtml ? window.escapeHtml(type) : String(type));
+    const safeMessage = (window.escapeHtml ? window.escapeHtml(message) : String(message));
     alertBox.innerHTML = `
         <i class="${iconClass} alert-icon"></i>
-        <div class="custom-alert-content"><div class="custom-alert-title">${type}</div><div class="custom-alert-message">${message}</div></div>
+        <div class="custom-alert-content"><div class="custom-alert-title">${safeType}</div><div class="custom-alert-message">${safeMessage}</div></div>
         <i class="fas fa-times custom-alert-close"></i>
     `;
     alertContainer.appendChild(alertBox);
@@ -86,8 +88,9 @@ window.showCustomConfirm = function(message) {
         `;
         document.head.appendChild(style);
 
+        const safeMsg = (window.escapeHtml ? window.escapeHtml(message) : String(message));
         modal.innerHTML = `
-            <div class="custom-confirm-text"><i class="fas fa-exclamation-triangle" style="color: #ef4444; margin-bottom: 10px; font-size: 2rem; display: block;"></i> ${message}</div>
+            <div class="custom-confirm-text"><i class="fas fa-exclamation-triangle" style="color: #ef4444; margin-bottom: 10px; font-size: 2rem; display: block;"></i> ${safeMsg}</div>
             <div class="custom-confirm-actions">
                 <button class="custom-confirm-btn btn-cancel" id="confirm-no">Cancel</button>
                 <button class="custom-confirm-btn btn-danger" id="confirm-yes">Yes, Delete</button>
@@ -461,29 +464,32 @@ async function loadProducts() {
                 stockBadgeClass = 'bg-warning'; // Yellow badge for low stock
             }
 
-            // Create row matching your UI
+            // Create row matching your UI (XSS-safe)
+            const esc = window.escapeHtml || (v => String(v ?? ''));
+            const safeImg = window.sanitizeImageUrl ? window.sanitizeImageUrl(product.imageUrl, '/default-product.png') : '/default-product.png';
+            const safeId = Number(product.id) || 0;
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td>#${product.id}</td>
+                <td>#${safeId}</td>
                 <td>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <img src="${product.imageUrl || '/default-product.png'}" alt="Product" style="width: 40px; height: 40px; border-radius: 5px; object-fit: cover;">
-                        <strong>${product.name}</strong>
+                        <img src="${esc(safeImg)}" alt="Product" style="width: 40px; height: 40px; border-radius: 5px; object-fit: cover;">
+                        <strong>${esc(product.name)}</strong>
                     </div>
                 </td>
-                <td>${product.category || 'N/A'}</td>
+                <td>${esc(product.category || 'N/A')}</td>
                 <td>Rs. ${parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td>
                     <span class="badge ${stockBadgeClass}" style="padding: 5px 10px; border-radius: 4px; font-weight: bold; color: white;">
-                        ${stockText}
+                        ${esc(stockText)}
                     </span>
                 </td>
-                <td>${product.soldQuantity || 0}</td>
+                <td>${Number(product.soldQuantity) || 0}</td>
                 <td>
-                    <button class="btn btn-sm btn-primary" onclick="editProduct(${product.id})" style="margin-right: 5px;">
+                    <button class="btn btn-sm btn-primary" onclick="editProduct(${safeId})" style="margin-right: 5px;">
                         <i class="fas fa-edit"></i> Edit
                     </button>
-                    <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                    <button class="btn btn-sm btn-danger" onclick="deleteProduct(${safeId})">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>

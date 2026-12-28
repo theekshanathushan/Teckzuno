@@ -8,6 +8,10 @@ import com.teckzun.ebusiness.model.User;
 import com.teckzun.ebusiness.repository.UserRepository;
 import com.teckzun.ebusiness.service.CustomUserDetailsService;
 import com.teckzun.ebusiness.service.UserService;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,8 +30,9 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*") // Resolves CORS errors for frontend
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AuthenticationManager authenticationManager;
     private final UserService userService;
@@ -48,7 +53,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> authenticateUser(@RequestBody LoginDto loginDto) {
+    public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginDto loginDto) {
         // 1. Authenticate the user with email and password
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginDto.getEmail(), loginDto.getPassword())
@@ -81,13 +86,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody UserRegistrationDto registrationDto) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
         if (userService.existsByEmail(registrationDto.getEmail())) {
-            return ResponseEntity.badRequest().body("Error: Email is already taken!");
+            return ResponseEntity.badRequest().body(Map.of("message", "Error: Email is already taken!"));
         }
 
         userService.save(registrationDto);
-        return ResponseEntity.ok("User registered successfully!");
+        return ResponseEntity.ok(Map.of("message", "User registered successfully!"));
     }
 
     // ==========================================
@@ -115,9 +120,13 @@ public class AuthController {
             Map<String, Object> userInfo = response.getBody();
             String email = (String) userInfo.get("email");
             String name = (String) userInfo.get("name");
+            Object emailVerifiedObj = userInfo.get("email_verified");
+            boolean emailVerified = Boolean.TRUE.equals(emailVerifiedObj)
+                    || "true".equalsIgnoreCase(String.valueOf(emailVerifiedObj));
 
-            if (email == null) {
-                return ResponseEntity.badRequest().body("Error: Email not found in Google profile.");
+            if (email == null || !emailVerified) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "Error: Verified email not found in Google profile."));
             }
 
             // 2. Check if this user already exists in our database
@@ -126,17 +135,22 @@ public class AuthController {
             if (user == null) {
                 // 3. Auto-Register the new Google user
                 UserRegistrationDto regDto = new UserRegistrationDto();
-                regDto.setFullName(name);
+                regDto.setFullName(name != null && !name.isBlank() ? name : email);
                 regDto.setEmail(email);
-                regDto.setPhoneNumber(""); // Blank because Google doesn't provide phone numbers natively here
+                regDto.setPhoneNumber("");
 
-                // Set a highly secure, random password since they will always use Google to sign in
+                // Set a highly secure, random password since they sign in via Google
                 regDto.setPassword(UUID.randomUUID().toString());
 
                 userService.save(regDto);
 
                 // Fetch the newly created user to get their generated ID
                 user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("Failed to save Google user"));
+            }
+
+            if (!user.isEnabled()) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "Account is disabled. Please contact support."));
             }
 
             // 4. Manually load UserDetails and bypass standard password authentication
@@ -160,8 +174,8 @@ public class AuthController {
             return ResponseEntity.ok(new JwtResponse(jwt, user.getId(), user.getEmail(), roles));
 
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("Google authentication failed: " + e.getMessage());
+            log.warn("Google authentication failed: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("message", "Google authentication failed."));
         }
     }
 }

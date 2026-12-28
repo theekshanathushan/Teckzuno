@@ -10,6 +10,29 @@ const CONFIG = {
 };
 
 // ==========================================
+// XSS & URL SANITIZATION HELPERS (GLOBAL)
+// ==========================================
+window.escapeHtml = function(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
+window.sanitizeImageUrl = function(url, fallback = '') {
+    if (!url || typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/') ||
+        /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed)) {
+        return trimmed;
+    }
+    return fallback;
+};
+
+// ==========================================
 // AUTHENTICATION & USER MANAGEMENT
 // ==========================================
 const Auth = {
@@ -44,18 +67,11 @@ const Auth = {
         }
     },
 
-    // Check if current user has an admin role OR matches the admin email
+    // Check if current user has an admin role
     isAdmin: () => {
         const user = Auth.getUser();
         if (!user) return false;
-
-        // 1. Check for explicit Spring Security roles
-        const hasAdminRole = user.roles && (user.roles.includes('ROLE_ADMIN') || user.roles.includes('ADMIN'));
-
-        // 2. Fallback check for admin email (matches your login.html logic)
-        const isAdminEmail = user.email && user.email.toLowerCase() === 'admin@teckzuno.com';
-
-        return hasAdminRole || isAdminEmail;
+        return !!(user.roles && (user.roles.includes('ROLE_ADMIN') || user.roles.includes('ADMIN')));
     },
 
     logout: () => {

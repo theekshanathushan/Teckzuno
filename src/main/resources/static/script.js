@@ -104,11 +104,12 @@ function showCustomAlert(message, type = 'info') {
     if (type === 'error') iconClass = 'fas fa-exclamation-circle';
     if (type === 'warning') iconClass = 'fas fa-exclamation-triangle';
 
+    const esc = window.escapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
     alertBox.innerHTML = `
         <i class="${iconClass} alert-icon"></i>
         <div class="custom-alert-content">
-            <div class="custom-alert-title">${type}</div>
-            <div class="custom-alert-message">${message}</div>
+            <div class="custom-alert-title">${esc(type)}</div>
+            <div class="custom-alert-message">${esc(message)}</div>
         </div>
         <i class="fas fa-times custom-alert-close"></i>
     `;

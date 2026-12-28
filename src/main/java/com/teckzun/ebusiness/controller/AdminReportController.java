@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/reports")
-@CrossOrigin(origins = "*", maxAge = 3600) // CRITICAL FIX: Allows frontend JS to communicate with this controller
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminReportController {
 
