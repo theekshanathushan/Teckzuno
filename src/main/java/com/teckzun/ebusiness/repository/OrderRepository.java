@@ -1,6 +1,8 @@
 package com.teckzun.ebusiness.repository;
 
 import com.teckzun.ebusiness.model.Order;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -8,11 +10,13 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-    @Query("SELECT SUM(o.totalAmount) FROM Order o")
+    // Excludes Cancelled orders so revenue analytics are financially accurate
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.status IS NULL OR UPPER(o.status) <> 'CANCELLED'")
     BigDecimal getTotalSales();
 
     long count();
@@ -21,6 +25,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByStatus(String status);
 
-    // --- NEW: Find orders specifically for the logged-in user ---
+    Page<Order> findByStatusIgnoreCase(String status, Pageable pageable);
+
     List<Order> findByUserId(Long userId);
+
+    Page<Order> findByUserId(Long userId, Pageable pageable);
+
+    Optional<Order> findByIdempotencyKeyAndUserId(String idempotencyKey, Long userId);
 }

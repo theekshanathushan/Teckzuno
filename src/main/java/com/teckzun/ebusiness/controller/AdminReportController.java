@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -50,19 +51,23 @@ public class AdminReportController {
         return ResponseEntity.ok(Map.of("labels", groupedData.keySet(), "data", groupedData.values()));
     }
 
-    // 2. Sales Revenue Trend (Last 30 Days)
+    private boolean isCancelled(Order order) {
+        return order.getStatus() != null && "Cancelled".equalsIgnoreCase(order.getStatus());
+    }
+
+    // 2. Sales Revenue Trend (Last 30 Days) - excludes Cancelled orders, uses BigDecimal
     @GetMapping("/sales-trend")
     public ResponseEntity<?> getSalesTrend() {
         LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
         List<Order> recentOrders = orderRepository.findByOrderDateAfter(thirtyDaysAgo);
 
-        // Group by Date and sum Total Amount
-        Map<String, Double> groupedData = recentOrders.stream()
-                .filter(o -> o.getOrderDate() != null && o.getTotalAmount() != null)
+        // Group by Date and sum Total Amount with BigDecimal precision
+        Map<String, BigDecimal> groupedData = recentOrders.stream()
+                .filter(o -> o.getOrderDate() != null && o.getTotalAmount() != null && !isCancelled(o))
                 .collect(Collectors.groupingBy(
                         o -> o.getOrderDate().toLocalDate().toString(),
                         TreeMap::new,
-                        Collectors.summingDouble(o -> o.getTotalAmount().doubleValue())
+                        Collectors.reducing(BigDecimal.ZERO, Order::getTotalAmount, BigDecimal::add)
                 ));
 
         return ResponseEntity.ok(Map.of("labels", groupedData.keySet(), "data", groupedData.values()));
@@ -122,11 +127,15 @@ public class AdminReportController {
                             u.getCreatedAt().getMonthValue() == month)
                     .collect(Collectors.toList());
 
-            // Calculate Total Revenue for the month
-            double totalRevenue = monthlyOrders.stream()
-                    .filter(o -> o.getTotalAmount() != null)
-                    .mapToDouble(o -> o.getTotalAmount().doubleValue())
-                    .sum();
+            // Calculate Total Revenue for the month (excluding Cancelled orders, using BigDecimal)
+            BigDecimal totalRevenue = monthlyOrders.stream()
+                    .filter(o -> o.getTotalAmount() != null && !isCancelled(o))
+                    .map(Order::getTotalAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            long cancelledOrders = monthlyOrders.stream()
+                    .filter(this::isCancelled)
+                    .count();
 
             // Format orders safely for frontend display and CSV download
             List<Map<String, Object>> orderDetails = monthlyOrders.stream().map(o -> {
@@ -141,6 +150,7 @@ public class AdminReportController {
             return ResponseEntity.ok(Map.of(
                     "totalRevenue", totalRevenue,
                     "totalOrders", monthlyOrders.size(),
+                    "cancelledOrders", cancelledOrders,
                     "newCustomers", monthlyUsers.size(),
                     "orders", orderDetails
             ));

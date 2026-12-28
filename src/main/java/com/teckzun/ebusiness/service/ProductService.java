@@ -6,6 +6,8 @@ import com.teckzun.ebusiness.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,6 +22,10 @@ public class ProductService {
     @Cacheable("products")
     public List<Product> getAllProducts() {
         return productRepository.findAll();
+    }
+
+    public Page<Product> searchProducts(String category, String search, Pageable pageable) {
+        return productRepository.searchProducts(category, search, pageable);
     }
 
     public List<Product> getProductsByCategory(String category) {

@@ -1,6 +1,7 @@
 package com.teckzun.ebusiness;
 
 import com.teckzun.ebusiness.config.AppConfig;
+import com.teckzun.ebusiness.config.GlobalExceptionHandler;
 import com.teckzun.ebusiness.config.JwtAuthenticationFilter;
 import com.teckzun.ebusiness.config.JwtUtils;
 import com.teckzun.ebusiness.config.SecurityConfig;
@@ -16,6 +17,7 @@ import com.teckzun.ebusiness.repository.ProductRepository;
 import com.teckzun.ebusiness.repository.UserRepository;
 import com.teckzun.ebusiness.service.CategoryService;
 import com.teckzun.ebusiness.service.CustomUserDetailsService;
+import com.teckzun.ebusiness.service.OrderService;
 import com.teckzun.ebusiness.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         ProductController.class,
         CategoryController.class
 })
-@Import({SecurityConfig.class, AppConfig.class, JwtAuthenticationFilter.class, JwtUtils.class})
+@Import({SecurityConfig.class, AppConfig.class, JwtAuthenticationFilter.class, JwtUtils.class, OrderService.class, GlobalExceptionHandler.class})
 @TestPropertySource(properties = {
         "app.jwtSecret=TE9DQUxfREVWX0pXVF9TRUNSRVRfS0VZX0NIQU5HRV9JTl9QUk9EVUNUSU9OXzEyMzQ1Njc4OTA=",
         "app.jwtExpirationMs=604800000"

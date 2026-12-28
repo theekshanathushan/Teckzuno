@@ -15,6 +15,7 @@ import com.teckzun.ebusiness.repository.OrderRepository;
 import com.teckzun.ebusiness.repository.ProductRepository;
 import com.teckzun.ebusiness.repository.UserRepository;
 import com.teckzun.ebusiness.service.CustomUserDetailsService;
+import com.teckzun.ebusiness.service.OrderService;
 import com.teckzun.ebusiness.service.ProductService;
 import com.teckzun.ebusiness.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         JwtAuthenticationFilter.class,
         JwtUtils.class,
         AuthRateLimitingFilter.class,
-        GlobalExceptionHandler.class
+        GlobalExceptionHandler.class,
+        OrderService.class
 })
 @TestPropertySource(properties = {
         "app.jwtSecret=TE9DQUxfREVWX0pXVF9TRUNSRVRfS0VZX0NIQU5HRV9JTl9QUk9EVUNUSU9OXzEyMzQ1Njc4OTA=",

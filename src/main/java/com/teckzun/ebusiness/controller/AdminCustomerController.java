@@ -6,6 +6,10 @@ import com.teckzun.ebusiness.model.User;
 import com.teckzun.ebusiness.repository.UserRepository;
 import com.teckzun.ebusiness.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,6 +48,17 @@ public class AdminCustomerController {
                 .filter(user -> user.getRoles() != null && user.getRoles().contains("ROLE_USER"))
                 .map(UserResponseDto::from)
                 .collect(Collectors.toList());
+    }
+
+    // 1.5 READ: Paginated & searchable customer list
+    @GetMapping("/paged")
+    public Page<UserResponseDto> getPagedCustomers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search) {
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return userRepository.searchCustomers(search, pageable).map(UserResponseDto::from);
     }
 
     // 2. READ: Get specific customer details
