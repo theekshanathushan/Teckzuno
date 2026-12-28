@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.teckzun.ebusiness.model.User;
 import com.teckzun.ebusiness.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -34,38 +35,28 @@ public class EBusinessApplication {
         return objectMapper;
     }
 
-    // 2. FEATURE: Auto-create or Update the Special Admin User on startup
+    // 2. FEATURE: Auto-create or Update the Admin User on startup (credentials from env vars)
     @Bean
-    public CommandLineRunner createAdminUser(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public CommandLineRunner createAdminUser(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            @Value("${app.admin.email:}") String adminEmail,
+            @Value("${app.admin.password:}") String adminPassword) {
         return args -> {
-            // Define your SPECIAL Admin Credentials here
-            String adminEmail = "admin2@gmail.com";
-            String adminPassword = "Hansaka@1998";
+            if (adminEmail == null || adminEmail.isBlank() || adminPassword == null || adminPassword.isBlank()) {
+                return;
+            }
 
-            // Find the user if they exist, or create a new one if they don't
             User admin = userRepository.findByEmail(adminEmail).orElse(new User());
-
-            // Forcefully set or update the Admin details
             admin.setEmail(adminEmail);
             admin.setFullName("Super Admin");
             admin.setPhoneNumber("000-000-0000");
-
-            // IMPORTANT: Encode the password so login works with BCrypt
             admin.setPassword(passwordEncoder.encode(adminPassword));
-
-            // Forcefully overwrite roles to ensure they have ROLE_ADMIN
             admin.setRoles(new HashSet<>(Collections.singletonList("ROLE_ADMIN")));
             admin.setEnabled(true);
 
-            // Save (or update) to Database
             userRepository.save(admin);
-
-            System.out.println("------------------------------------------------");
-            System.out.println("ADMIN ACCOUNT CONFIGURED SUCCESSFULLY");
-            System.out.println("Email: " + adminEmail);
-            System.out.println("Password: " + adminPassword);
-            System.out.println("Role: ROLE_ADMIN");
-            System.out.println("------------------------------------------------");
+            System.out.println("ADMIN ACCOUNT CONFIGURED FOR: " + adminEmail);
         };
     }
 
@@ -78,7 +69,8 @@ public class EBusinessApplication {
                 jdbcTemplate.execute("ALTER TABLE products MODIFY image2url LONGTEXT");
                 jdbcTemplate.execute("ALTER TABLE products MODIFY image3url LONGTEXT");
                 jdbcTemplate.execute("ALTER TABLE products MODIFY image4url LONGTEXT");
-                System.out.println("Successfully forcefully updated image columns to LONGTEXT.");
+                jdbcTemplate.execute("ALTER TABLE orders MODIFY product_image_url LONGTEXT");
+                System.out.println("Successfully ensured image columns are LONGTEXT.");
             } catch (Exception e) {
                 System.out.println("Note: " + e.getMessage());
             }
