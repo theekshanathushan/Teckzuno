@@ -2,9 +2,8 @@
 // CENTRAL CONFIGURATION
 // ==========================================
 const CONFIG = {
-    // API_BASE_URL: 'https://ebusiness-app-production.up.railway.app/api',
-    API_BASE_URL: (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
-        ? `http://${window.location.hostname}:8080/api`
+    API_BASE_URL: (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? `${window.location.origin}/api`
         : 'http://localhost:8080/api',
     TOKEN_KEY: 'token',
     USER_KEY: 'user_info'

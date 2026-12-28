@@ -4,8 +4,8 @@
 // CENTRAL API CONFIGURATION
 // ==========================================
 // Global variable for API base URL (Ensure this matches your backend deployment)
-const API_BASE_URL = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
-    ? `http://${window.location.hostname}:8080`
+const API_BASE_URL = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+    ? window.location.origin
     : "http://localhost:8080";
 
 // ==========================================
@@ -878,18 +878,25 @@ function initCartUI() {
                     status: "Processing"
                 };
 
-                // Use a clean, naked POST to bypass Railway header stripping issues and token expiration 403s
+                // Send authenticated POST request with JWT Bearer token
                 try {
+                    const authToken = (typeof Auth !== 'undefined' && Auth.getToken()) ? Auth.getToken() : token;
+                    const headers = {
+                        'Content-Type': 'application/json'
+                    };
+                    if (authToken) {
+                        headers['Authorization'] = `Bearer ${authToken}`;
+                    }
+
                     const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
+                        headers,
                         body: JSON.stringify(orderData)
                     });
 
                     if (!response.ok) {
-                        throw new Error(`API rejected with status ${response.status}`);
+                        const errBody = await response.json().catch(() => ({}));
+                        throw new Error(errBody.message || `API rejected with status ${response.status}`);
                     }
                 } catch (error) {
                     console.warn("Order creation failed on server, saving locally as fallback:", error);

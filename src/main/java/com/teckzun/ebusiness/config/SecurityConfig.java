@@ -51,14 +51,10 @@ public class SecurityConfig {
                     // 1. Allow all OPTIONS (Preflight) requests
                     auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
 
-                    // 2. Allow public access to all order endpoints (POST, GET, PUT)
-                    // We permit the whole /api/orders path to avoid any 403 errors
-                    auth.requestMatchers("/api/orders", "/api/orders/**").permitAll();
-
-                    // 3. Public API endpoints
+                    // 2. Public API endpoints (orders require authentication)
                     auth.requestMatchers("/api/auth/**").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/categories", "/api/categories/**").permitAll();
 
                     // 4. Static Resources
                     auth.requestMatchers(

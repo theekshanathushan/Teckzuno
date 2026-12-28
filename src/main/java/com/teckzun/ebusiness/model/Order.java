@@ -17,6 +17,8 @@ public class Order {
     private Long productId;       // NEW: Links to the specific product bought
 
     private String productName;     // NEW: To display on My Orders page
+
+    @Column(columnDefinition = "LONGTEXT")
     private String productImageUrl; // NEW: To display the picture on My Orders page
 
     private String customerName;
