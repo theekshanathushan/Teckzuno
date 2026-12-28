@@ -1,5 +1,6 @@
 package com.teckzun.ebusiness.controller;
 
+import com.teckzun.ebusiness.dto.PageResponse;
 import com.teckzun.ebusiness.dto.UserRegistrationDto;
 import com.teckzun.ebusiness.dto.UserResponseDto;
 import com.teckzun.ebusiness.model.User;
@@ -52,13 +53,13 @@ public class AdminCustomerController {
 
     // 1.5 READ: Paginated & searchable customer list
     @GetMapping("/paged")
-    public Page<UserResponseDto> getPagedCustomers(
+    public PageResponse<UserResponseDto> getPagedCustomers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String search) {
         int safeSize = Math.min(Math.max(size, 1), 100);
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
-        return userRepository.searchCustomers(search, pageable).map(UserResponseDto::from);
+        return PageResponse.from(userRepository.searchCustomers(search, pageable).map(UserResponseDto::from));
     }
 
     // 2. READ: Get specific customer details

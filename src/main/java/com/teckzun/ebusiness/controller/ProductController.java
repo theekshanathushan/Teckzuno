@@ -1,5 +1,6 @@
 package com.teckzun.ebusiness.controller;
 
+import com.teckzun.ebusiness.dto.PageResponse;
 import com.teckzun.ebusiness.dto.ProductDto;
 import com.teckzun.ebusiness.model.Product;
 import com.teckzun.ebusiness.service.ProductService;
@@ -48,7 +49,7 @@ public class ProductController {
     }
 
     @GetMapping("/paged")
-    public ResponseEntity<Page<Product>> getPagedProducts(
+    public ResponseEntity<PageResponse<Product>> getPagedProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String category,
@@ -59,7 +60,7 @@ public class ProductController {
         String safeSortField = ALLOWED_SORT_FIELDS.contains(sortBy) ? sortBy : "id";
         Sort.Direction sortDir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(sortDir, safeSortField));
-        return ResponseEntity.ok(productService.searchProducts(category, search, pageable));
+        return ResponseEntity.ok(PageResponse.from(productService.searchProducts(category, search, pageable)));
     }
 
     @GetMapping("/{id}")

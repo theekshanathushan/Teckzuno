@@ -1,5 +1,6 @@
 package com.teckzun.ebusiness.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,7 @@ import java.util.Map;
  * and modern multi-item cart checkout payloads ({items: [{productId, quantity}, ...]}).
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class OrderCreateRequest {
 
     // Legacy single-item fields

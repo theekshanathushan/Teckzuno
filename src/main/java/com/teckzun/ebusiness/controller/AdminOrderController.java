@@ -1,5 +1,6 @@
 package com.teckzun.ebusiness.controller;
 
+import com.teckzun.ebusiness.dto.PageResponse;
 import com.teckzun.ebusiness.model.Order;
 import com.teckzun.ebusiness.repository.OrderRepository;
 import com.teckzun.ebusiness.service.OrderService;
@@ -36,16 +37,16 @@ public class AdminOrderController {
 
     // 1.5 Paginated & filterable orders endpoint (scalable)
     @GetMapping("/paged")
-    public ResponseEntity<Page<Order>> getPagedOrders(
+    public ResponseEntity<PageResponse<Order>> getPagedOrders(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String status) {
         int safeSize = Math.min(Math.max(size, 1), 100);
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, Sort.by(Sort.Direction.DESC, "orderDate"));
         if (status != null && !status.isBlank()) {
-            return ResponseEntity.ok(orderRepository.findByStatusIgnoreCase(status.trim(), pageable));
+            return ResponseEntity.ok(PageResponse.from(orderRepository.findByStatusIgnoreCase(status.trim(), pageable)));
         }
-        return ResponseEntity.ok(orderRepository.findAll(pageable));
+        return ResponseEntity.ok(PageResponse.from(orderRepository.findAll(pageable)));
     }
 
     // 2. Get statistics for the top cards
